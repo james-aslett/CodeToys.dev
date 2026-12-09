@@ -1,23 +1,13 @@
 <template>
   <div class="home-page">
     <header class="hero">
-      <img
-        src="@/assets/images/logo.png"
-        alt="CodeToys Logo"
-        class="logo"
-      />
+      <img src="@/assets/images/logo.png" alt="CodeToys Logo" class="logo" />
       <h1>CodeToys.dev</h1>
-
       <p class="intro">
-        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes actual-coded. The cupboard is bare so far but watch this space!
+        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes actual-coded. The cupboard
+        is bare so far but watch this space!
       </p>
-
-      <RouterLink
-  to="/vue-dive"
-  class="cta-button"
->
-  Vue Dive
-</RouterLink>
+      <RouterLink to="/vue-dive" class="cta-button">Vue Dive</RouterLink>
     </header>
   </div>
 
