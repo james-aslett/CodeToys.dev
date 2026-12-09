@@ -9,7 +9,7 @@
       <h1>CodeToys.dev</h1>
 
       <p class="intro">
-        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded, sometimes actual-coded. The cupboard is bare so far but watch this space!
+        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes actual-coded. The cupboard is bare so far but watch this space!
       </p>
 
       <RouterLink
