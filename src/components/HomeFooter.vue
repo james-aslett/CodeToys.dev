@@ -27,6 +27,27 @@
 
 .image {
   height: 100px;
+  transform-origin: bottom center;
+}
+
+.image:hover {
+  animation: robert-pop 0.8s ease-in-out;
+}
+
+@keyframes robert-pop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-10px) rotate(-4deg) scale(1.04);
+  }
+  50% {
+    transform: translateY(-2px) rotate(3deg) scale(1.02);
+  }
+  75% {
+    transform: translateY(-6px) rotate(-2deg) scale(1.03);
+  }
 }
 
 .robert-speech {
@@ -37,5 +58,11 @@
   margin-top: -2.7em;
   transform: rotate(-5deg);
   user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image:hover {
+    animation: none;
+  }
 }
 </style>

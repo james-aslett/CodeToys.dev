@@ -45,6 +45,12 @@
 .me {
   display: block;
   height: 60px;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.me:hover {
+  transform: translateY(-2px) rotate(-1deg);
 }
 
 .logo-link:visited,
@@ -95,4 +101,5 @@
     transform: scale(1.08);
   }
 }
+
 </style>

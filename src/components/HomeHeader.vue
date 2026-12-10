@@ -38,4 +38,33 @@
   transform: rotate(-5deg);
   user-select: none;
 }
+
+/* ANIMATION */
+.logo-wrapper:hover .domain-suffix {
+  animation: suffixPulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes suffixPulse {
+  from {
+    transform: rotate(-5deg) scale(1);
+  }
+
+  to {
+    transform: rotate(-5deg) scale(1.12);
+  }
+}
+
+.logo-wrapper:hover .logo {
+  animation: logoPulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes logoPulse {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.08);
+  }
+}
 </style>
