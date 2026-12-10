@@ -1,6 +1,6 @@
 <template>
-  <header class="site-header">
-    <div class="logo-link">
+  <header class="home-header">
+    <div class="logo-wrapper">
       <img src="@/assets/images/main-logo.png" alt="CodeToys Logo" class="logo" />
       <span class="domain-suffix">.dev</span>
     </div>
@@ -8,22 +8,18 @@
 </template>
 
 <style scoped>
-.site-header {
-  position: sticky;
-  top: 0;
+.home-header {
   z-index: 1000;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #eee;
-  background: #fff;
+  /* padding: 2rem 2rem; */
+  padding-top: 20px;
+  background: var(--game-blue);
   height: 64px;
 }
 
-.logo-link {
+.logo-wrapper {
   display: flex;
   align-items: center;
   gap: 0.15rem;
@@ -34,7 +30,7 @@
 }
 
 .domain-suffix {
-  font-family: 'Comic Sans MS', 'Trebuchet MS', cursive;
+  font-family: 'Fredoka', sans-serif;
   font-size: 1.25rem;
   font-weight: 700;
   color: #ff6b35;

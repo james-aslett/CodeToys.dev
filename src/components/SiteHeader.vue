@@ -4,6 +4,7 @@
       <img src="@/assets/images/main-logo.png" alt="CodeToys Logo" class="logo" />
       <span class="domain-suffix">.dev</span>
     </RouterLink>
+    <img src="@/assets/images/me.png" alt="Me" class="me" />
   </header>
 </template>
 
@@ -15,30 +16,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #eee;
-  background: #fff;
   height: 64px;
-}
-
-.logo-link {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
+  background: var(--game-blue);
 }
 
 .logo {
-  height: 50px;
-}
-
-.domain-suffix {
-  font-family: 'Comic Sans MS', 'Trebuchet MS', cursive;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #ff6b35;
-  margin-top: 0.3rem;
-  transform: rotate(-5deg);
-  user-select: none;
+  height: 40px;
 }
 
 .logo-link {
@@ -47,6 +30,21 @@
   gap: 0.15rem;
   text-decoration: none;
   color: inherit;
+}
+
+.domain-suffix {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ff6b35;
+  margin-top: 0.3rem;
+  transform: rotate(-5deg);
+  user-select: none;
+}
+
+.me {
+  display: block;
+  height: 60px;
 }
 
 .logo-link:visited,
@@ -56,14 +54,17 @@
   text-decoration: none;
 }
 
-.domain-suffix {
-  font-family: 'Comic Sans MS', 'Trebuchet MS', cursive;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #ff6b35;
-  margin-top: 0.3rem;
-  user-select: none;
-  transform: rotate(-5deg);
+@media (min-width: 1200px) {
+  .site-header {
+    justify-content: space-between;
+    padding-left: 50px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #0f2b41;
+  }
+
+  .me {
+    padding-right: 50px;
+  }
 }
 
 /* ANIMATION */
@@ -92,12 +93,6 @@
 
   to {
     transform: scale(1.08);
-  }
-}
-
-@media (min-width: 1200px) {
-  .site-header {
-    justify-content: left;
   }
 }
 </style>

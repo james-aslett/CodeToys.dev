@@ -2,12 +2,12 @@
   <div class="home-page">
     <header class="hero">
       <img src="@/assets/images/logo.png" alt="CodeToys Logo" class="me" />
-      <h1>CodeToys.dev</h1>
       <p class="intro">
-        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes actual-coded. The cupboard
-        is bare so far but watch this space!
+        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes code by my own fair hand. It's early days, but watch this space!
       </p>
-      <RouterLink to="/vue-dive" class="cta-button">Vue Dive</RouterLink>
+      <RouterLink to="/vue-dive" class="game-link">
+        <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
+      </RouterLink>
     </header>
   </div>
 </template>
@@ -62,6 +62,23 @@ h1 {
 
 .cta-button:hover {
   background: #369d6e;
+}
+
+.game-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.game-icon {
+  width: min(300px, 90vw);
+  height: auto;
+  border: 2px solid #fff;
+  border-radius: 16px;
+  transition: transform 0.2s ease;
+}
+
+.game-icon:hover {
+  transform: scale(1.05);
 }
 
 @media (min-width: 1200px) {
