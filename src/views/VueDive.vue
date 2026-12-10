@@ -4,7 +4,7 @@
 
 <style scoped>
 .game-frame {
-  inset: 0;
+  /* inset: 0; */
   width: 100vw;
   height: 100vh;
   border: none;
@@ -12,7 +12,7 @@
 
 @media (min-width: 1200px) {
   .game-frame {
-    position: fixed;
+    /* position: fixed; */
     margin: 0 auto;
     /* transform: scale(1.5); */
     transform-origin: top center;

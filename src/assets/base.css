@@ -10,6 +10,8 @@
 
   --vt-c-indigo: #2c3e50;
 
+  --game-blue: #07131c;
+
   --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
   --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
   --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
@@ -61,7 +63,7 @@
 body {
   min-height: 100vh;
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--game-blue);
   transition:
     color 0.5s,
     background-color 0.5s;

@@ -1,36 +1,27 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
+import HomeHeader from '@/components/HomeHeader.vue'
+import HomeFooter from '@/components/HomeFooter.vue'
+import SiteHeader from '@/components/SiteHeader.vue'
+import { computed } from 'vue';
+
+const route = useRoute()
+
+const isHome = computed(() => route.name === 'home')
+
 </script>
 
 <template>
-  <RouterView />
+  <HomeHeader v-if="isHome" />
+  <SiteHeader v-else></SiteHeader>
+  <main class="page-content">
+    <RouterView />
+  </main>
+  <HomeFooter v-if="isHome" />
 </template>
 
 <style scoped>
-/* header {
-  line-height: 1.5;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
+/* .page-content {
+  padding-top: 64px;
 } */
 </style>

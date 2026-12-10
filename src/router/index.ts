@@ -17,6 +17,13 @@ const router = createRouter({
       component: VueDive,
     },
   ],
+    scrollBehavior() {
+    return {
+      top: 0,
+      left: 0,
+      behavior: 'auto',
+    }
+  },
 })
 
 export default router

@@ -1,7 +1,7 @@
 <template>
   <div class="home-page">
     <header class="hero">
-      <img src="@/assets/images/logo.png" alt="CodeToys Logo" class="logo" />
+      <img src="@/assets/images/logo.png" alt="CodeToys Logo" class="me" />
       <h1>CodeToys.dev</h1>
       <p class="intro">
         Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes actual-coded. The cupboard
@@ -30,8 +30,8 @@
   max-width: 800px;
 }
 
-.logo {
-  width: 160px;
+.me {
+  width: 200px;
   height: auto;
   margin-bottom: 1.5rem;
 }
@@ -62,5 +62,11 @@ h1 {
 
 .cta-button:hover {
   background: #369d6e;
+}
+
+@media (min-width: 1200px) {
+  .me {
+    width: 320px;
+  }
 }
 </style>
