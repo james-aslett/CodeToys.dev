@@ -4,7 +4,7 @@
 
 <style scoped>
 .game-frame {
-  position: fixed;
+  /* position: fixed; */
   inset: 0;
   width: 100vw;
   height: 100vh;
