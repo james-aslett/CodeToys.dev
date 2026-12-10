@@ -3,18 +3,20 @@
     <header class="hero">
       <img src="@/assets/images/logo.png" alt="CodeToys Logo" class="me" />
       <p class="intro">
-        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes coded by my own fair hand. It's early days, but watch this space!
+        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes coded by
+        my own fair hand. It's early days, but watch this space!
       </p>
-      <RouterLink to="/vue-dive" class="game-link">
-        <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
-      </RouterLink>
+      <div class="game-grid">
+        <RouterLink to="/vue-dive" class="game-link">
+          <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
+        </RouterLink>
+        <img src="@/assets/images/coming-soon.png" alt="Coming soon" class="game-icon" />
+      </div>
     </header>
   </div>
 </template>
 
-<script setup lang="ts">
-
-</script>
+<script setup lang="ts"></script>
 
 <style scoped>
 .home-page {
@@ -81,7 +83,7 @@ h1 {
 }
 
 .intro {
-  font-size: 1.2rem;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--color-text, #555);
   margin-bottom: 2rem;
@@ -102,12 +104,21 @@ h1 {
   background: #369d6e;
 }
 
+.game-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+
 .game-link {
-  display: inline-block;
+  display: block;
   text-decoration: none;
 }
 
 .game-icon {
+  display: block;
   width: min(300px, 90vw);
   height: auto;
   border: 2px solid #fff;

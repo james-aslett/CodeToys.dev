@@ -4,11 +4,66 @@
       <span class="robert-speech">hi</span>
       <img src="@/assets/images/robert.png" alt="Robert" class="image" />
     </div>
+
+    <button type="button" class="privacy-link" @click="openPrivacy">
+      Privacy
+    </button>
+
+    <dialog
+      ref="privacyDialog"
+      class="privacy-dialog"
+      aria-labelledby="privacy-title"
+      aria-describedby="privacy-description"
+      @click="handleBackdropClick"
+    >
+      <div class="privacy-content">
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Close privacy notice"
+          @click="closePrivacy"
+        >
+          &times;
+        </button>
+        <h2 id="privacy-title">Privacy notice</h2>
+        <p id="privacy-description">
+          CodeToys.dev does not intentionally set cookies or send your game statistics
+          to a server. Game statistics are saved in your browser's local storage,
+          so they remain on this device. You can remove them by clearing this
+          site's browser data.
+        </p>
+        <p>
+          This site is hosted on Cloudflare, which may process standard technical
+          request data to deliver and protect the site.
+        </p>
+      </div>
+    </dialog>
   </footer>
 </template>
 
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const privacyDialog = ref<HTMLDialogElement | null>(null)
+
+function openPrivacy() {
+  privacyDialog.value?.showModal()
+}
+
+function closePrivacy() {
+  privacyDialog.value?.close()
+}
+
+function handleBackdropClick(event: MouseEvent) {
+  if (event.target === event.currentTarget) {
+    closePrivacy()
+  }
+}
+</script>
+
 <style scoped>
 .home-footer {
+  position: relative;
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -16,7 +71,7 @@
   /* padding: 2rem 2rem; */
   padding-top: 20px;
   background: var(--game-blue);
-  height: 64px;
+  /* height: 64px; */
 }
 
 .image-wrapper {
@@ -58,6 +113,84 @@
   margin-top: -2.7em;
   transform: rotate(-5deg);
   user-select: none;
+}
+
+.privacy-link {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2rem;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.privacy-link:hover,
+.privacy-link:focus-visible {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+
+.privacy-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: min(90vw, 520px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #dec2c2;
+  color: #1f2933;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+}
+
+.privacy-dialog::backdrop {
+  background: rgba(7, 19, 28, 0.72);
+}
+
+.privacy-content {
+  position: relative;
+  padding: 2rem;
+}
+
+.privacy-content h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.privacy-content p + p {
+  margin-top: 1rem;
+}
+
+.close-button {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: #eef1f4;
+  color: #1f2933;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus-visible {
+  background: #dde3e8;
 }
 
 @media (prefers-reduced-motion: reduce) {
