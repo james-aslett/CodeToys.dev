@@ -171,14 +171,65 @@ const TOOL=[
 {q:"Send analytics when the user logs in",a:"watch",why:"It’s a side effect triggered by state, so use a watcher."}
 ];
 const TOOLOPTS=["ref","reactive","computed","watch"];
+BUG.push(
+{code:[`const numbers = ref([])`,`watch(numbers, () => console.log('added'))`,`numbers.value.push(Math.random())`],a:1,why:`Mutating inside a ref array needs { deep: true }, otherwise the watcher never fires.`},
+{code:[`const props = defineProps(['modelValue'])`,`const local = ref(props.modelValue)`,`local.value.email = 'x'`],a:1,why:`Objects are passed by reference, so the local copy still edits the parent's data. Clone it first, for example with a spread.`},
+{code:[`onMounted(() => {`,`  document.addEventListener('keydown', onKey)`,`})`,`// nothing removes the listener`],a:3,why:`Global listeners must be removed in onUnmounted or they leak memory.`},
+{code:[`const data = computed(() => {`,`  return localStorage.getItem('data')`,`})`,`localStorage.setItem('data', value)`],a:1,why:`localStorage is not reactive, so the computed never re-runs. Keep the value in a ref.`},
+{code:[`export function useLion() {`,`  const animal = reactive({ name: 'Lion' })`,`  return animal`,`}`],a:2,why:`Callers destructuring a returned reactive object lose reactivity. Return toRefs(animal).`},
+{code:[`export function useCounter() {`,`  const count = ref(0)`,`  return { count }`,`}`,`// meant to share one count across components`],a:1,why:`State inside the function is recreated per call. Declare it outside to share it.`},
+{code:[`<li v-for="(todo, i) in todos"`,`    :key="i"`,`>{{ todo.text }}</li>`],a:1,why:`Index keys break item state when the list reorders. Use a unique id.`},
+{code:[`let state = reactive({ n: 0 })`,`function reset() {`,`  state = reactive({ n: 0 })`,`}`],a:2,why:`Reassigning a reactive variable breaks the link. Use ref when you replace the whole value.`},
+{code:[`const el = ref(null)`,`el.value.focus()`,`onMounted(() => {})`],a:1,why:`The element is null until the component has mounted. Focus inside onMounted.`},
+{code:[`const emit = defineEmits('save')`,`function go() { emit('save') }`],a:0,why:`defineEmits needs an array or object of event names, not a string.`},
+{code:[`const props = defineProps<{ id: number }>()`,`watch(props.id, load)`],a:1,why:`Pass a getter, () => props.id, so the watcher tracks the prop.`},
+{code:[`const comment = userInput`,`<div v-html="comment"></div>`],a:1,why:`v-html with untrusted content is an XSS risk. Render it as text instead.`},
+{code:[`provide('count', count.value)`,`const c = inject('count')`],a:0,why:`Providing .value hands over a plain number. Provide the ref itself to keep reactivity.`},
+{code:[`const store = useCounterStore()`,`const { count } = store`,`// template shows {{ count }}`],a:1,why:`Destructuring a store loses reactivity. Use storeToRefs(store).`}
+);
+PRED.push(
+{code:"const o = reactive({ a: 1 })\nconst { a } = o\no.a = 2\nconsole.log(a)",q:"What is logged?",o:["1","2","undefined","NaN"],a:0,why:"Destructuring copies the primitive, so later changes aren't seen."},
+{code:"const n = ref(1)\nconst d = computed(() => n.value * 2)\nn.value = 4\nconsole.log(d.value)",q:"What is logged?",o:["8","2","4","undefined"],a:0,why:"Computed re-evaluates after its dependency changes."},
+{code:"const l = ref([])\nlet hits = 0\nwatch(l, () => hits++)\nl.value.push(1)\nawait nextTick()\nconsole.log(hits)",q:"What is logged?",o:["0","1","2","3"],a:0,why:"A shallow watch on a ref doesn't see in-place pushes without deep: true."},
+{code:"function useCounter() {\n  const c = ref(0)\n  return { c }\n}\nconst a = useCounter()\nconst b = useCounter()\na.c.value++\nconsole.log(b.c.value)",q:"What is logged?",o:["0","1","undefined","NaN"],a:0,why:"Each call creates its own ref, so b is unaffected."},
+{code:"const c = ref(0)\nfunction useCounter() {\n  return { c }\n}\nconst a = useCounter()\nconst b = useCounter()\na.c.value++\nconsole.log(b.c.value)",q:"What is logged?",o:["1","0","undefined","NaN"],a:0,why:"The ref lives outside the function, so every call shares it."},
+{code:"const s = reactive({ n: 1 })\nconst r = toRef(s, 'n')\nr.value = 9\nconsole.log(s.n)",q:"What is logged?",o:["9","1","undefined","NaN"],a:0,why:"toRef stays linked to the source property."},
+{code:"const a = ref([1, 2])\nconst b = a.value\nb.push(3)\nconsole.log(a.value.length)",q:"What is logged?",o:["3","2","undefined","1"],a:0,why:"a.value is a reactive proxy of the same array, so b shares it."},
+{code:"// Parent renders Child. Both do:\nonBeforeUnmount(() => console.log(name))",q:"Which logs first when Parent unmounts?",o:["Parent","Child","Both at once","Neither"],a:0,why:"Unmounting starts at the parent, then walks down to the children."},
+{code:"const x = ref(0)\nwatchEffect(() => console.log(x.value))\nx.value++\nx.value++",q:"After the next tick, how many times has it logged?",o:["2","1","3","4"],a:0,why:"One initial run, then one batched run for both increments."},
+{code:"<p v-if=\"false\">A</p>\n<p v-else-if=\"true\">B</p>\n<p v-else>C</p>",q:"What renders?",o:["B","A","C","A and B"],a:0,why:"The first truthy branch wins."},
+{code:"const n = ref(0)\nconst isEven = computed(() => n.value % 2 === 0)\nn.value = 3\nconsole.log(isEven.value)",q:"What is logged?",o:["false","true","3","undefined"],a:0,why:"3 is odd, so the computed re-evaluates to false."}
+);
+ORDER.push(
+{q:"Order the steps to use Pinia",items:["Create it with createPinia()","Install it with app.use(pinia)","Define a store with defineStore()","Call useStore() in a component"],why:"Create, install, define, then use."},
+{q:"Order the app bootstrap",items:["Import createApp","Call createApp(App)","Install plugins with app.use()","Call app.mount('#app')"],why:"Configure first, mount last."},
+{q:"Order the unmount hooks for Parent and Child",items:["Parent onBeforeUnmount","Child onBeforeUnmount","Child onUnmounted","Parent onUnmounted"],why:"Before-hooks go top-down, unmounted hooks go bottom-up."},
+{q:"Order the clone-and-emit pattern for a v-model form",items:["Clone the prop into local state","User edits the local copy","Submit emits update:modelValue","Parent updates its value"],why:"Never edit the prop directly; emit and let the parent update."},
+{q:"Order the steps to build a shareable composable",items:["Declare state outside the function","Write functions that change it","Return refs in an object","Destructure in the component"],why:"State outside the function is shared, and returned refs stay reactive."}
+);
+TOOL.push(
+{q:"A boolean that toggles a modal",a:"ref",why:"Primitives are best held in a ref."},
+{q:"A list that is replaced wholesale after fetching",a:"ref",why:"Reassigning the whole value needs a ref."},
+{q:"A cached cart total from the items",a:"computed",why:"Derived values belong in computed."},
+{q:"Run code when the route id changes",a:"watch",why:"Reacting to change with a side effect is a watcher's job."},
+{q:"A local copy of a prop that can be reassigned",a:"ref",why:"ref can be replaced safely."},
+{q:"A settings object edited field by field, never replaced",a:"reactive",why:"reactive suits a stable object, as long as you don't destructure it."},
+{q:"Show user initials from first and last name",a:"computed",why:"Derived text with no side effects."},
+{q:"Save a draft to localStorage whenever the text changes",a:"watch",why:"Persisting is a side effect."},
+{q:"Fetch search results when the query changes",a:"watch",why:"Fetching is a side effect triggered by state."},
+{q:"The number of completed todos",a:"computed",why:"Derived from the todo list."},
+{q:"A form with many fields kept together",a:"reactive",why:"A grouped object that is never reassigned."},
+{q:"The current mouse x position",a:"ref",why:"A single changing primitive."}
+);
+
 
 const mq=(x,why)=>x;
 const POOLS={
-bug:()=>shuffle(BUG).map(x=>({t:'bug',...x})),
-pred:()=>shuffle(PRED).map(x=>({t:'mcq',...x})),
-order:()=>shuffle(ORDER).map(x=>({t:'order',...x})),
-tool:()=>shuffle(TOOL).slice(0,5).map(x=>({t:'mcq',code:'',q:x.q,o:TOOLOPTS,a:TOOLOPTS.indexOf(x.a),why:x.why})),
-boss:()=>shuffle([...POOLS.bug().slice(0,2),...POOLS.pred().slice(0,3),...POOLS.order().slice(0,1),...POOLS.tool().slice(0,2)])
+bug:()=>shuffle(BUG).slice(0,6).map(x=>({t:'bug',...x})),
+pred:()=>shuffle(PRED).slice(0,6).map(x=>({t:'mcq',...x})),
+order:()=>shuffle(ORDER).slice(0,4).map(x=>({t:'order',...x})),
+tool:()=>shuffle(TOOL).slice(0,6).map(x=>({t:'mcq',code:'',q:x.q,o:TOOLOPTS,a:TOOLOPTS.indexOf(x.a),why:x.why})),
+boss:()=>shuffle([...POOLS.bug().slice(0,3),...POOLS.pred().slice(0,3),...POOLS.order().slice(0,1),...POOLS.tool().slice(0,3)])
 };
 const MODES=[
 {id:'bug',name:'Spot the bug',desc:'Tap the line that breaks reactivity'},
@@ -212,8 +263,9 @@ stop();G.locked=false;const q=G.qs[G.i];$app.replaceChildren();
 const back=el('button','back','‹ Menu');back.onclick=menu;
 $app.append(back,hud());
 if(G.m.boss){const bar=el('div','bar');const f=el('i');f.style.width='100%';bar.append(f);$app.append(bar);G.left=20;
-setTimeout(()=>{f.style.width='0%'},30);
-timer=setInterval(()=>{G.left--;if(G.left<=0)done(false,'Time’s up. '+(q.why||''))},1000)}
+void f.offsetWidth;f.style.transition='width 20s linear';f.style.width='0%';
+f.addEventListener('transitionend',()=>done(false,'Time’s up. '+(q.why||'')));
+timer=setInterval(()=>{G.left--;if(G.left<-1)done(false,'Time’s up. '+(q.why||''))},1000)}
 G.fb=el('div');
 if(q.t==='bug')bugQ(q);else if(q.t==='mcq')mcqQ(q);else orderQ(q);
 $app.append(G.fb);
@@ -246,7 +298,7 @@ $app.append(rs);
 function done(ok,why){
 if(G.locked)return;G.locked=true;stop();
 let gain=0;
-if(ok){gain=Math.round(100*(1+Math.min(G.streak,5)*.2))+(G.m.boss?G.left*3:0);G.score+=gain;G.streak++;G.ok++}
+if(ok){gain=Math.round(100*(1+Math.min(G.streak,5)*.2))+(G.m.boss?Math.max(0,G.left)*3:0);G.score+=gain;G.streak++;G.ok++}
 else{G.streak=0;if(G.m.boss)G.lives--}setScore(G.score);shoot(ok);
 const fb=G.fb;fb.className='fb '+(ok?'good':'bad');fb.replaceChildren(el('b',null,ok?'Correct +'+gain:'Not quite'),el('p',null,why));
 const last=G.i>=G.qs.length-1||(G.m.boss&&G.lives<=0);
