@@ -2,12 +2,23 @@
   <footer class="home-footer">
     <div class="image-wrapper">
       <span class="robert-speech">hi</span>
-      <img src="@/assets/images/robert.png" alt="Robert" class="image" :class="{ popping: isPopping }" @click="popRobert"/>
+      <img
+        src="@/assets/images/robert.png"
+        alt="Robert"
+        class="image"
+        :class="{ popping: isPopping }"
+        @click="popRobert"
+      />
+      <img
+        src="@/assets/images/bear.png"
+        alt="Bear"
+        class="image bear-image"
+        :class="{ 'bear-popping': isBearPopping }"
+        @click="popBear"
+      />
     </div>
 
-    <button type="button" class="privacy-link" @click="openPrivacy">
-      Privacy
-    </button>
+    <button type="button" class="privacy-link" @click="openPrivacy">Privacy</button>
 
     <dialog
       ref="privacyDialog"
@@ -27,14 +38,13 @@
         </button>
         <h2 id="privacy-title">Privacy notice</h2>
         <p id="privacy-description">
-          CodeToys.dev does not intentionally set cookies or send your game statistics
-          to a server. Game statistics are saved in your browser's local storage,
-          so they remain on this device. You can remove them by clearing this
-          site's browser data.
+          CodeToys.dev does not intentionally set cookies or send your game statistics to a server.
+          Game statistics are saved in your browser's local storage, so they remain on this device.
+          You can remove them by clearing this site's browser data.
         </p>
         <p>
-          This site is hosted on Cloudflare, which may process standard technical
-          request data to deliver and protect the site.
+          This site is hosted on Cloudflare, which may process standard technical request data to
+          deliver and protect the site.
         </p>
       </div>
     </dialog>
@@ -42,33 +52,41 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from "vue";
 
-const privacyDialog = ref<HTMLDialogElement | null>(null)
+const privacyDialog = ref<HTMLDialogElement | null>(null);
 
 function openPrivacy() {
-  privacyDialog.value?.showModal()
+  privacyDialog.value?.showModal();
 }
 
 function closePrivacy() {
-  privacyDialog.value?.close()
+  privacyDialog.value?.close();
 }
 
 function handleBackdropClick(event: MouseEvent) {
   if (event.target === event.currentTarget) {
-    closePrivacy()
+    closePrivacy();
   }
 }
 
-const isPopping = ref(false)
+const isPopping = ref(false);
 
 function popRobert() {
-  isPopping.value = false
+  isPopping.value = false;
   requestAnimationFrame(() => {
-    isPopping.value = true
-  })
+    isPopping.value = true;
+  });
 }
 
+const isBearPopping = ref(false);
+
+function popBear() {
+  isBearPopping.value = false;
+  requestAnimationFrame(() => {
+    isBearPopping.value = true;
+  });
+}
 </script>
 
 <style scoped>
@@ -95,6 +113,12 @@ function popRobert() {
   transform-origin: bottom center;
 }
 
+.bear-image {
+  align-self: flex-end;
+  margin-left: 1rem;
+  height: 50px;
+}
+
 .popping {
   animation: robert-pop 0.8s ease-in-out;
 }
@@ -112,6 +136,26 @@ function popRobert() {
   }
   75% {
     transform: translateY(-6px) rotate(-2deg) scale(1.03);
+  }
+}
+
+.bear-popping {
+  animation: bear-pop 0.8s ease-in-out;
+}
+
+@keyframes bear-pop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-10px) rotate(4deg) scale(1.04);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-3deg) scale(1.02);
+  }
+  75% {
+    transform: translateY(-6px) rotate(2deg) scale(1.03);
   }
 }
 
@@ -204,7 +248,8 @@ function popRobert() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .image:hover {
+  .popping,
+  .bear-popping {
     animation: none;
   }
 }
