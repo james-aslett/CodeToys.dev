@@ -13,6 +13,9 @@
         <RouterLink to="/vueting-range" class="game-link">
           <img src="@/assets/images/vueting-range-btn.png" alt="Vueting Range" class="game-icon" />
         </RouterLink>
+        <RouterLink to="/yappy-nerd" class="game-link">
+          <img src="@/assets/images/yappy-nerd-btn.png" alt="Yappy Nerd" class="game-icon" />
+        </RouterLink>
         <img src="@/assets/images/coming-soon-btn.png" alt="Coming soon" class="game-icon" />
       </div>
     </header>
@@ -46,7 +49,6 @@
 }
 
 @keyframes subtle-shake {
-
   0%,
   100% {
     transform: translateX(0);
