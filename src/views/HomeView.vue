@@ -10,7 +10,10 @@
         <RouterLink to="/vue-dive" class="game-link">
           <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
         </RouterLink>
-        <img src="@/assets/images/coming-soon.png" alt="Coming soon" class="game-icon" />
+        <RouterLink to="/vue-arcade" class="game-link">
+          <img src="@/assets/images/vue-arcade-btn.png" alt="Vue Arcade" class="game-icon" />
+        </RouterLink>
+        <img src="@/assets/images/coming-soon-btn.png" alt="Coming soon" class="game-icon" />
       </div>
     </header>
   </div>
@@ -43,34 +46,44 @@
 }
 
 @keyframes subtle-shake {
+
   0%,
   100% {
     transform: translateX(0);
   }
+
   10% {
     transform: translateX(-1px) rotate(-0.35deg);
   }
+
   20% {
     transform: translateX(1px) rotate(0.35deg);
   }
+
   30% {
     transform: translateX(-0.8px) rotate(-0.28deg);
   }
+
   40% {
     transform: translateX(0.8px) rotate(0.28deg);
   }
+
   50% {
     transform: translateX(-0.6px) rotate(-0.21deg);
   }
+
   60% {
     transform: translateX(0.6px) rotate(0.21deg);
   }
+
   70% {
     transform: translateX(-0.4px) rotate(-0.14deg);
   }
+
   80% {
     transform: translateX(0.4px) rotate(0.14deg);
   }
+
   90% {
     transform: translateX(-0.2px) rotate(-0.07deg);
   }

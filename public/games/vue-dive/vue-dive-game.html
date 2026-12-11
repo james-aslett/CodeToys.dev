@@ -596,6 +596,7 @@
         color: var(--text);
         border: 1px solid var(--line);
         margin-top: 20px;
+        margin-left: 5px !important;
       }
       .shrimp {
         position: absolute;
@@ -1557,7 +1558,7 @@
                   'p',
                   null,
 
-                  'Questions from the Vue.js certification notes, covering Level 1 and Senior topics. Most dives are 20 questions, and Spot the bug dives are 10. Harder questions sink you deeper, toward 7,000 m.',
+                  'The more Vue.js questions you answer correctly, the deeper you sink!',
                 ),
                 e(
                   'div',
@@ -1716,7 +1717,7 @@
                   ? e(
                       'button',
                       { class: 'go', onClick: next },
-                      i.value >= qs.value.length - 1 ? 'Surface' : 'Next dive',
+                      i.value >= qs.value.length - 1 ? 'Land' : 'Next dive',
                     )
                   : null,
               )

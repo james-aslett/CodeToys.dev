@@ -73,7 +73,6 @@
   }
 }
 
-/* ANIMATION */
 .logo-link:hover .domain-suffix {
   animation: suffixPulse 0.6s ease-in-out infinite alternate;
 }

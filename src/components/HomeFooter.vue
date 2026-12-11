@@ -2,7 +2,7 @@
   <footer class="home-footer">
     <div class="image-wrapper">
       <span class="robert-speech">hi</span>
-      <img src="@/assets/images/robert.png" alt="Robert" class="image" />
+      <img src="@/assets/images/robert.png" alt="Robert" class="image" :class="{ popping: isPopping }" @click="popRobert"/>
     </div>
 
     <button type="button" class="privacy-link" @click="openPrivacy">
@@ -59,6 +59,16 @@ function handleBackdropClick(event: MouseEvent) {
     closePrivacy()
   }
 }
+
+const isPopping = ref(false)
+
+function popRobert() {
+  isPopping.value = false
+  requestAnimationFrame(() => {
+    isPopping.value = true
+  })
+}
+
 </script>
 
 <style scoped>
@@ -85,7 +95,7 @@ function handleBackdropClick(event: MouseEvent) {
   transform-origin: bottom center;
 }
 
-.image:hover {
+.popping {
   animation: robert-pop 0.8s ease-in-out;
 }
 
