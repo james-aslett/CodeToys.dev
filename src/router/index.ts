@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import HomePage from "../views/HomeView.vue";
 import VueDive from "../views/VueDiveView.vue";
-import VueArcade from "../views/VueArcadeView.vue";
+import VuetingRange from "../views/VuetingRangeView.vue";
 
 
 const router = createRouter({
@@ -18,9 +18,9 @@ const router = createRouter({
       component: VueDive,
     },
     {
-      path: "/vue-arcade",
-      name: "vue-arcade",
-      component: VueArcade,
+      path: "/vueting-range",
+      name: "vueting-range",
+      component: VuetingRange,
     },
   ],
   scrollBehavior() {

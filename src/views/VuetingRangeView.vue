@@ -1,5 +1,5 @@
 <template>
-  <GameFrame src="/games/vue-arcade/vue-arcade-game.html" />
+  <GameFrame src="/games/vueting-range/vueting-range-game.html" />
 </template>
 
 <script setup lang="ts">

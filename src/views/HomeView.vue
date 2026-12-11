@@ -10,8 +10,8 @@
         <RouterLink to="/vue-dive" class="game-link">
           <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
         </RouterLink>
-        <RouterLink to="/vue-arcade" class="game-link">
-          <img src="@/assets/images/vue-arcade-btn.png" alt="Vue Arcade" class="game-icon" />
+        <RouterLink to="/vueting-range" class="game-link">
+          <img src="@/assets/images/vueting-range-btn.png" alt="Vueting Range" class="game-icon" />
         </RouterLink>
         <img src="@/assets/images/coming-soon-btn.png" alt="Coming soon" class="game-icon" />
       </div>
