@@ -7,16 +7,23 @@
         my own fair hand. It's early days, but watch this space!
       </p>
       <div class="game-grid">
+
+        <RouterLink to="/yappy-nerd" class="game-link">
+          <img src="@/assets/images/yappy-nerd-btn.png" alt="Yappy Nerd" class="game-icon" />
+        </RouterLink>
+        <RouterLink to="/baguettris" class="game-link">
+          <img src="@/assets/images/baguettris-btn.png" alt="Baguettris" class="game-icon" />
+        </RouterLink>
+        <RouterLink to="/sole-destroying" class="game-link">
+          <img src="@/assets/images/sole-destroying-btn.png" alt="Sole Destroying" class="game-icon" />
+        </RouterLink>
+
         <RouterLink to="/vue-dive" class="game-link">
           <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
         </RouterLink>
         <RouterLink to="/vueting-range" class="game-link">
           <img src="@/assets/images/vueting-range-btn.png" alt="Vueting Range" class="game-icon" />
         </RouterLink>
-        <RouterLink to="/yappy-nerd" class="game-link">
-          <img src="@/assets/images/yappy-nerd-btn.png" alt="Yappy Nerd" class="game-icon" />
-        </RouterLink>
-        <img src="@/assets/images/coming-soon-btn.png" alt="Coming soon" class="game-icon" />
       </div>
     </header>
   </div>
@@ -49,6 +56,7 @@
 }
 
 @keyframes subtle-shake {
+
   0%,
   100% {
     transform: translateX(0);
