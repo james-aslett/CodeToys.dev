@@ -7,29 +7,30 @@
         my own fair hand. It's early days, but watch this space!
       </p>
       <div class="game-grid">
-
-        <RouterLink to="/yappy-nerd" class="game-link">
-          <img src="@/assets/images/yappy-nerd-btn.png" alt="Yappy Nerd" class="game-icon" />
-        </RouterLink>
-        <RouterLink to="/baguettris" class="game-link">
-          <img src="@/assets/images/baguettris-btn.png" alt="Baguettris" class="game-icon" />
-        </RouterLink>
-        <RouterLink to="/sole-destroying" class="game-link">
-          <img src="@/assets/images/sole-destroying-btn.png" alt="Sole Destroying" class="game-icon" />
-        </RouterLink>
-
-        <RouterLink to="/vue-dive" class="game-link">
-          <img src="@/assets/images/vue-dive-btn.png" alt="Vue Dive" class="game-icon" />
-        </RouterLink>
-        <RouterLink to="/vueting-range" class="game-link">
-          <img src="@/assets/images/vueting-range-btn.png" alt="Vueting Range" class="game-icon" />
-        </RouterLink>
+        <GameButton v-for="game in games" :key="game.to" v-bind="game" />
       </div>
     </header>
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import GameButton from '@/components/GameButton.vue'
+import ArcadeLoungeButton from '@/assets/images/arcade-lounge-btn.png'
+import LearnWhileUFunButton from '@/assets/images/learn-while-u-fun-btn.png'
+
+const games = [
+  {
+    to: '/arcade-lounge',
+    image: ArcadeLoungeButton,
+    alt: 'Arcade Lounge',
+  },
+  {
+    to: '/learn-while-u-fun',
+    image: LearnWhileUFunButton,
+    alt: 'Learn While-U-Fun',
+  },
+]
+</script>
 
 <style scoped>
 .home-page {
@@ -133,24 +134,6 @@ h1 {
   justify-content: center;
   gap: 1rem;
   width: 100%;
-}
-
-.game-link {
-  display: block;
-  text-decoration: none;
-}
-
-.game-icon {
-  display: block;
-  width: min(300px, 90vw);
-  height: auto;
-  border: 2px solid #fff;
-  border-radius: 16px;
-  transition: transform 0.2s ease;
-}
-
-.game-icon:hover {
-  transform: scale(1.05);
 }
 
 @media (min-width: 1200px) {
