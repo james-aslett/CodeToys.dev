@@ -4,8 +4,9 @@
 <meta name="claude:search" content="Sole Destroying is an endless-runner browser game. A bearded, bespectacled man sprints through a sunny parallax meadow, tapping or pressing space to jump and double jump over obstacles. Every 20 jumps his shoes are destroyed and he puts on a new pair. Includes a dance music loop and mute buttons. Similar to Canabalt or Temple Run.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100%;margin:0;background:#12202e;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:root{--app-h:100dvh;box-sizing:border-box}
+html,body{margin:0;background:#12202e;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 body{display:flex;align-items:center;justify-content:center}
 #w{position:relative}
 canvas{display:block;border-radius:8px}
@@ -47,8 +48,10 @@ function nextObs(){return obs.find(o=>o.x+o.w>PX-12)}
 const LOW=[{n:'rock',w:32,h:24},{n:'log',w:48,h:26},{n:'fence',w:44,h:42},{n:'bale',w:44,h:46}];
 const TALL=[{n:'crates',w:38,h:120},{n:'wall',w:40,h:118}];
 function layout(){
- const p=innerHeight>innerWidth,nw=p?360:640,nh=p?640:360;
- S=Math.min(innerWidth/nw,innerHeight/nh);
+ document.documentElement.style.setProperty('--app-h',Math.round(window.visualViewport?visualViewport.height:innerHeight)+'px');
+ const bd=document.body,cs=getComputedStyle(bd),aw=bd.clientWidth,ah=bd.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ const p=ah>aw,nw=p?360:640,nh=p?640:360;
+ S=Math.min(aw/nw,ah/nh);
  cv.style.width=nw*S+'px';cv.style.height=nh*S+'px';
  if(nw!==W){W=nw;H=nh;cv.width=W*2;cv.height=H*2;G=Math.round(H*(p?.8:.78));PX=p?90:120;state='ready';lvl=1;lives=3;startLevel();wx='sun';TG=target('sun');cur=JSON.parse(JSON.stringify(TG));drops=Array.from({length:140},(_,i)=>({x:hs(i)*W*1.3,y:hs(i+300)*H,s:600+hs(i+7)*300}))}
 }
@@ -282,6 +285,6 @@ addEventListener('keyup',e=>{if(e.code=='Space'||e.code=='ArrowUp'){held=false;p
 document.getElementById('bm').onclick=e=>{mOn=!mOn;e.currentTarget.classList.toggle('off',!mOn);if(mg)mg.gain.value=mOn?.5:0;initAudio()};
 document.getElementById('bs').onclick=e=>{sOn=!sOn;e.currentTarget.classList.toggle('off',!sOn);e.currentTarget.textContent=sOn?'🔊':'🔇';if(sg)sg.gain.value=sOn?.6:0;initAudio()};
 document.addEventListener('visibilitychange',()=>{if(ac){document.hidden?ac.suspend():ac.resume()}});
-addEventListener('resize',layout);
+addEventListener('resize',layout);if(window.visualViewport)visualViewport.addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,150));
 layout();requestAnimationFrame(loop);
 </script></body></html>

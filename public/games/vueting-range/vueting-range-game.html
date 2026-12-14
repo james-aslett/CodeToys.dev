@@ -6,12 +6,13 @@
 <title>Vueting Range</title>
 <style>
 :root{--bg:#eef5f8;--card:#fff;--text:#12232e;--mut:#5a6f7c;--line:#cbdbe3;--acc:#0e7c9b;--accfg:#fff;--gold:#b87900;--good:#1f8a57;--goodbg:#dcf1e6;--bad:#c2410c;--badbg:#fde6da;--code:#e3eef3;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+--app-h:100dvh;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07131c;--card:#0f2230;--text:#e4f1f7;--mut:#8fa9b8;--line:#1f3a4b;--acc:#38bdf8;--accfg:#04121b;--gold:#ffb62e;--good:#5fd69b;--goodbg:#12392b;--bad:#ff8a5c;--badbg:#3d2318;--code:#0a1822}}
 :root[data-theme="dark"]{--bg:#07131c;--card:#0f2230;--text:#e4f1f7;--mut:#8fa9b8;--line:#1f3a4b;--acc:#38bdf8;--accfg:#04121b;--gold:#ffb62e;--good:#5fd69b;--goodbg:#12392b;--bad:#ff8a5c;--badbg:#3d2318;--code:#0a1822}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:560px;margin:0 auto;padding:16px}
+html,body{margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{position:fixed;left:0;right:0;top:0;height:var(--app-h);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
+main{max-width:560px;margin:0 auto;padding:16px;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 h1{font:800 2rem/1.1 "Trebuchet MS",system-ui,sans-serif;margin:8px 0 4px;letter-spacing:-.02em}
 .sub{color:var(--mut);margin:0 0 18px}
 .modes{display:grid;gap:10px}
@@ -92,6 +93,7 @@ button.ln:hover,button.ln:focus-visible{background:var(--line);outline:none}
 @keyframes idle{50%{transform:translateY(-2px)}}
 @keyframes sway{50%{transform:translateX(-10px)}}
 </style>
+<script>(function(){function s(){document.documentElement.style.setProperty('--app-h',Math.round(window.visualViewport?visualViewport.height:innerHeight)+'px')}s();addEventListener('resize',s);addEventListener('orientationchange',function(){setTimeout(s,150)});if(window.visualViewport)visualViewport.addEventListener('resize',s)})()</script>
 </head>
 <body>
 <div class="seawrap"><div class="sea" id="sea"></div></div>
@@ -141,7 +143,7 @@ setTimeout(()=>tin.classList.remove('hit'),ok?900:500)},300);
 
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const store={get(){try{return JSON.parse(localStorage.getItem('vuetingrange')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('vuetingrange',JSON.stringify(v))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('vuearcade')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('vuearcade',JSON.stringify(v))}catch(e){}}};
 
 const BUG=[
 {code:["const state = reactive({ count: 0 })","const { count } = state","watchEffect(() => console.log(count))","state.count++"],a:1,why:"Destructuring a reactive object copies the primitive, so `count` is no longer tracked. Use `toRefs(state)` or read `state.count` directly."},
@@ -244,7 +246,7 @@ const stop=()=>{clearInterval(timer);timer=null};
 function menu(){
 stop();G=null;setScore(0);$app.replaceChildren();
 const b=store.get();
-$app.append(el('h1',null,'Vueting Range'),el('p','sub','Short rounds. Streaks multiply your points. Pick a game.'));
+$app.append(el('h1',null,'Vue Arcade'),el('p','sub','Short rounds. Streaks multiply your points. Pick a game.'));
 const w=el('div','modes');
 MODES.forEach(m=>{const bt=el('button','mode'+(m.boss?' boss':''));const l=el('div');l.append(el('b',null,m.name),el('span',null,m.desc));bt.append(l,el('em',null,b[m.id]?'Best '+b[m.id]:'New'));bt.onclick=()=>start(m);w.append(bt)});
 $app.append(w);

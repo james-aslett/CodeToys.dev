@@ -4,11 +4,11 @@
 <meta name="claude:search" content="Baguettris is a Tetris-style falling block puzzle game where every piece is a French baguette, set against Paris rooftops and a sparkling Eiffel Tower, with French phrases on line clears. Swipe on a phone or use the arrow keys on desktop. It has a gentle Bach-style arpeggio music loop, sound effects, music and sound toggle buttons, and a saved high score.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background:#150f1d}
-body{margin:0;height:100%;position:relative;overflow:hidden;background:#150f1d;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+:root{color-scheme:dark;--app-h:100dvh;box-sizing:border-box}
+html{margin:0;overflow:hidden;background:#150f1d}
+body{margin:0;position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow:hidden;background:#150f1d;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #c{display:block;width:100%;height:100%;touch-action:none}
-.mute{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.3);border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
+.mute{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.3);border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
 .mus{right:54px}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -92,10 +92,10 @@ cv.addEventListener('touchcancel',()=>{clearTimeout(ht);holding=held=false});
 cv.addEventListener('click',()=>{if(st==='start'||st==='over')tap()});
 
 /* ---------- drawing ---------- */
-function fit(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;land=W>H*1.1;
+function fit(){const vh=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(vh)+'px');dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;land=W>H*1.1;
  if(land){cell=Math.floor(Math.min((H-28)/ROWS,W*.5/COLS));bx=(W-cell*COLS)/2;by=(H-cell*ROWS)/2}
  else{cell=Math.floor(Math.min((H-110)/ROWS,(W-14)/COLS));bx=(W-cell*COLS)/2;by=H-cell*ROWS-8}}
-addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));
 
 function path(x0,y0,x1,y1,rad){x.beginPath();x.roundRect(x0,y0,x1-x0,y1-y0,rad)}
 function dc(px,py,s,t,u,r,d,l,a){

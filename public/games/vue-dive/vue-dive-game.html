@@ -1,700 +1,127 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Vue Dive</title>
-    <style>
-      :root {
-        --bg: #eef5f8;
-        --card: #fff;
-        --text: #12232e;
-        --mut: #5a6f7c;
-        --line: #cbdbe3;
-        --acc: #0e7c9b;
-        --accfg: #fff;
-        --good: #1f8a57;
-        --bad: #c2410c;
-        --bar: #d8e7ee;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme='light']) {
-          --bg: #07131c;
-          --card: #0f2230;
-          --text: #e4f1f7;
-          --mut: #8fa9b8;
-          --line: #1f3a4b;
-          --acc: #38bdf8;
-          --accfg: #04121b;
-          --good: #5fd69b;
-          --bad: #ff8a5c;
-          --bar: #16303f;
-        }
-      }
-      :root[data-theme='dark'] {
-        --bg: #07131c;
-        --card: #0f2230;
-        --text: #e4f1f7;
-        --mut: #8fa9b8;
-        --line: #1f3a4b;
-        --acc: #38bdf8;
-        --accfg: #04121b;
-        --good: #5fd69b;
-        --bad: #ff8a5c;
-        --bar: #16303f;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font:
-          16px/1.5 system-ui,
-          -apple-system,
-          'Segoe UI',
-          sans-serif;
-      }
-      #app {
-        max-width: 560px;
-        margin: 0 auto;
-      }
-      .sea {
-        position: relative;
-        height: 210px;
-        overflow: hidden;
-        border-radius: 0 0 22px 22px;
-        color: #fff;
-      }
-      .rays {
-        position: absolute;
-        inset: 0;
-        background: repeating-linear-gradient(
-          100deg,
-          transparent 0 38px,
-          rgba(255, 255, 255, 0.12) 38px 62px
-        );
-        transition: opacity 1s;
-      }
-      .sub {
-        position: absolute;
-        left: 50%;
-        top: 62px;
-        margin-left: -65px;
-        animation: bob 3s ease-in-out infinite;
-      }
-      .sub svg,
-      .fish svg,
-      .angler svg {
-        display: block;
-      }
-      .prop {
-        transform-origin: 8px 40px;
-        transform-box: fill-box;
-        animation: prop 0.25s linear infinite;
-      }
-      .fish {
-        position: absolute;
-        top: 140px;
-        left: -60px;
-        animation: swim 14s linear infinite;
-      }
-      .angler {
-        position: absolute;
-        top: 30px;
-        left: -90px;
-        animation: swim 22s linear infinite 3s;
-      }
-      .glow {
-        animation: glow 1.2s ease-in-out infinite;
-      }
-      .bub {
-        position: absolute;
-        bottom: -12px;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        border: 1.5px solid rgba(255, 255, 255, 0.7);
-        animation: rise 6s linear infinite;
-      }
-      .depth {
-        position: absolute;
-        left: 14px;
-        bottom: 10px;
-        font:
-          800 1.7rem/1 ui-monospace,
-          Menlo,
-          Consolas,
-          monospace;
-        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-      }
-      .mute {
-        position: absolute;
-        right: 10px;
-        top: calc(8px + env(safe-area-inset-top, 0px));
-        background: rgba(0, 0, 0, 0.3);
-        border: 0;
-        border-radius: 50%;
-        width: 38px;
-        height: 38px;
-        font-size: 1.1rem;
-        cursor: pointer;
-      }
-      @keyframes bob {
-        50% {
-          transform: translateY(8px) rotate(2deg);
-        }
-      }
-      @keyframes prop {
-        50% {
-          transform: scaleY(0.4);
-        }
-      }
-      @keyframes swim {
-        to {
-          transform: translateX(700px);
-        }
-      }
-      @keyframes rise {
-        to {
-          transform: translateY(-240px);
-        }
-      }
-      @keyframes glow {
-        50% {
-          opacity: 0.35;
-        }
-      }
-      @keyframes pop {
-        0% {
-          transform: scale(0.4);
-          opacity: 0;
-        }
-        60% {
-          transform: scale(1.15);
-        }
-        100% {
-          transform: scale(1);
-          opacity: 1;
-        }
-      }
-      @keyframes drop {
-        from {
-          transform: translateY(-6px);
-          opacity: 0;
-        }
-      }
-      .panel {
-        padding: 16px;
-      }
-      h1 {
-        font:
-          800 2.2rem/1.05 'Trebuchet MS',
-          system-ui,
-          sans-serif;
-        margin: 0 0 6px;
-        letter-spacing: -0.02em;
-      }
-      h2 {
-        font-size: 1.35rem;
-        line-height: 1.25;
-        margin: 6px 0 12px;
-      }
-      p {
-        margin: 0 0 12px;
-        color: var(--mut);
-      }
-      .tiers {
-        display: grid;
-        gap: 6px;
-        margin: 0 0 14px;
-      }
-      .tr {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 6px 12px;
-        font-size: 0.92rem;
-      }
-      .tr i {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        margin-right: 10px;
-        display: inline-block;
-      }
-      button.go {
-        background: var(--acc);
-        color: var(--accfg);
-        border: 0;
-        border-radius: 12px;
-        padding: 12px 22px;
-        font: 700 1rem inherit;
-        cursor: pointer;
-      }
-      button.go:disabled {
-        opacity: 0.5;
-      }
-      .top {
-        display: flex;
-        justify-content: space-between;
-        font-weight: 700;
-        font-size: 0.9rem;
-        color: var(--mut);
-      }
-      .tbar {
-        height: 6px;
-        background: var(--bar);
-        border-radius: 3px;
-        margin: 6px 0 10px;
-        overflow: hidden;
-      }
-      .tbar i {
-        display: block;
-        height: 100%;
-        background: var(--acc);
-        transition: width 1s linear;
-      }
-      .opts {
-        display: grid;
-        gap: 8px;
-      }
-      .opt {
-        font: inherit;
-        font-weight: 600;
-        text-align: left;
-        padding: 13px 16px;
-        border-radius: 12px;
-        border: 2px solid var(--line);
-        background: var(--card);
-        color: var(--text);
-        cursor: pointer;
-      }
-      .opt:hover,
-      .opt:focus-visible {
-        border-color: var(--acc);
-        outline: none;
-      }
-      input {
-        flex: 1;
-        min-width: 0;
-        font: inherit;
-        font-size: 1.1rem;
-        padding: 11px 14px;
-        border-radius: 12px;
-        border: 2px solid var(--line);
-        background: var(--card);
-        color: var(--text);
-      }
-      input:focus {
-        outline: none;
-        border-color: var(--acc);
-      }
-      .pop {
-        text-align: center;
-        animation: pop 0.5s ease-out both;
-        margin: 2px 0 12px;
-      }
-      .pop b {
-        display: block;
-        font:
-          800 1.9rem/1.1 'Trebuchet MS',
-          system-ui,
-          sans-serif;
-      }
-      .pop span {
-        color: var(--mut);
-      }
-      .row {
-        position: relative;
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 5px 10px;
-        margin-bottom: 4px;
-        border-radius: 8px;
-        overflow: hidden;
-        font-size: 0.92rem;
-        animation: drop 0.3s ease-out both;
-      }
-      .row u {
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        opacity: 0.35;
-        z-index: 0;
-        text-decoration: none;
-      }
-      .row span {
-        position: relative;
-        z-index: 1;
-      }
-      .row.me {
-        outline: 2px solid var(--text);
-        font-weight: 700;
-      }
-      .big {
-        font:
-          800 3rem/1 ui-monospace,
-          Menlo,
-          Consolas,
-          monospace;
-        margin: 4px 0;
-      }
-      .res {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        border-bottom: 1px solid var(--line);
-        padding: 5px 0;
-        font-size: 0.9rem;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          animation: none !important;
-        }
-      }
-      .opt.good {
-        border-color: var(--good);
-        background: color-mix(in srgb, var(--good) 18%, var(--card));
-      }
-      .opt.bad {
-        border-color: var(--bad);
-        background: color-mix(in srgb, var(--bad) 18%, var(--card));
-      }
-      .opt:disabled {
-        cursor: default;
-        color: var(--text);
-      }
-      .go {
-        margin-top: 12px;
-      }
-      .fish svg {
-        transform: scaleX(-1);
-      }
-      pre {
-        margin: 0 0 12px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 0;
-        overflow-x: auto;
-        font:
-          0.85rem/1.6 ui-monospace,
-          Menlo,
-          Consolas,
-          monospace;
-      }
-      pre code {
-        display: block;
-        padding: 0 14px;
-        white-space: pre;
-      }
-      .why {
-        margin: 12px 0 0;
-        padding: 10px 14px;
-        border-left: 4px solid var(--acc);
-        background: var(--card);
-        border-radius: 8px;
-        color: var(--text);
-        font-size: 0.95rem;
-      }
-      .mus {
-        right: 54px;
-      }
-      .sub::after {
-        content: '';
-        position: absolute;
-        left: 111px;
-        top: 6px;
-        width: 210px;
-        height: 64px;
-        background: linear-gradient(90deg, rgba(255, 244, 170, 0.85), rgba(255, 244, 170, 0));
-        clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
-        opacity: var(--beam, 0.2);
-        pointer-events: none;
-        filter: blur(1px);
-      }
-      .zone {
-        position: absolute;
-        left: 14px;
-        bottom: 40px;
-        font:
-          700 0.72rem/1 system-ui,
-          sans-serif;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        opacity: 0.85;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-      }
-      .jelly {
-        position: absolute;
-        left: 78%;
-        top: 40px;
-        animation: drift 7s ease-in-out infinite;
-      }
-      .j2 {
-        left: 12%;
-        top: 110px;
-        animation-duration: 9s;
-        animation-delay: -3s;
-      }
-      .whale {
-        position: absolute;
-        top: 118px;
-        left: -190px;
-        animation: swimw 46s linear infinite;
-      }
-      .vent {
-        position: absolute;
-        bottom: 0;
-        left: 62%;
-      }
-      .jelly svg,
-      .whale svg,
-      .vent svg {
-        display: block;
-      }
-      @keyframes drift {
-        50% {
-          transform: translateY(34px);
-        }
-      }
-      @keyframes swimw {
-        to {
-          transform: translateX(900px);
-        }
-      }
-      .modes {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .mode {
-        margin-top: 0;
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      .mode span {
-        font-size: 0.78rem;
-        font-weight: 500;
-        opacity: 0.85;
-      }
-      .bug {
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        overflow-x: auto;
-        margin: 0 0 12px;
-        background: var(--card);
-      }
-      .ln {
-        display: flex;
-        gap: 10px;
-        width: 100%;
-        text-align: left;
-        border: 0;
-        background: transparent;
-        color: var(--text);
-        padding: 4px 12px;
-        cursor: pointer;
-        font:
-          0.85rem/1.6 ui-monospace,
-          Menlo,
-          Consolas,
-          monospace;
-      }
-      .ln:hover:not(:disabled) {
-        background: var(--bar);
-      }
-      .ln i {
-        color: var(--mut);
-        font-style: normal;
-        min-width: 1.2em;
-      }
-      .ln code {
-        white-space: pre;
-      }
-      .ln:disabled {
-        cursor: default;
-      }
-      .ln.good {
-        background: color-mix(in srgb, var(--good) 22%, var(--card));
-      }
-      .ln.bad {
-        background: color-mix(in srgb, var(--bad) 22%, var(--card));
-      }
-      .typ {
-        display: flex;
-        gap: 8px;
-      }
-      .ans {
-        margin: 12px 0 0;
-        font-weight: 600;
-      }
-      .whale svg {
-        transform: scaleX(-1);
-      }
-      .dock {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-      }
-      .dock.land {
-        animation: land 2.6s ease-in-out forwards;
-      }
-      .land .sub {
-        animation-play-state: paused;
-      }
-      .land .prop {
-        animation: prop 0.5s linear 5;
-      }
-      .seabed {
-        position: absolute;
-        left: -5%;
-        right: -5%;
-        bottom: 0;
-        height: 36px;
-        border-radius: 50% 50% 0 0/100% 100% 0 0;
-        background:
-          radial-gradient(circle at 18% 55%, #8a774c 0 4px, transparent 5px),
-          radial-gradient(circle at 72% 45%, #8a774c 0 5px, transparent 6px),
-          radial-gradient(circle at 88% 70%, #a38e5c 0 3px, transparent 4px), #bda772;
-        filter: brightness(0.75);
-        transform: translateY(110%);
-        transition: transform 2.2s ease-out;
-      }
-      .seabed.up {
-        transform: none;
-      }
-      @keyframes land {
-        0% {
-          transform: translateY(0);
-        }
-        78% {
-          transform: translateY(50px);
-        }
-        88% {
-          transform: translateY(47px);
-        }
-        100% {
-          transform: translateY(50px);
-        }
-      }
-      .back {
-        background: transparent;
-        color: var(--text);
-        border: 1px solid var(--line);
-        margin-top: 20px;
-        margin-left: 5px !important;
-      }
-      .shrimp {
-        position: absolute;
-        top: 165px;
-        left: 105%;
-        animation: scut 24s linear infinite -6s;
-      }
-      .shrimp svg {
-        display: block;
-        animation: hop 0.6s ease-in-out infinite;
-      }
-      @keyframes scut {
-        to {
-          transform: translateX(-760px);
-        }
-      }
-      @keyframes hop {
-        50% {
-          transform: translateY(-4px) rotate(-4deg);
-        }
-      }
-      .octo {
-        position: absolute;
-        top: 96px;
-        left: -110px;
-        animation: octo 38s linear infinite -8s;
-      }
-      .octo svg {
-        display: block;
-        transform-origin: 50% 30%;
-        animation: jet 1.6s ease-in-out infinite;
-      }
-      .tents {
-        transform-origin: 45px 44px;
-        animation: wig 1.6s ease-in-out infinite;
-      }
-      @keyframes octo {
-        0%,
-        45% {
-          transform: translate(0, 0);
-        }
-        60% {
-          transform: translate(180px, -26px);
-        }
-        75% {
-          transform: translate(380px, 18px);
-        }
-        100% {
-          transform: translate(720px, -14px);
-        }
-      }
-      @keyframes jet {
-        50% {
-          transform: scale(0.92, 1.1);
-        }
-      }
-      @keyframes wig {
-        50% {
-          transform: skewX(8deg) scaleY(1.06);
-        }
-      }
-      .lamp {
-        position: absolute;
-        left: calc(50% + 40px);
-        top: 62px;
-        width: 230px;
-        height: 110px;
-        background: radial-gradient(ellipse at 10% 45%, rgba(255, 236, 150, 0.5), transparent 68%);
-        pointer-events: none;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.runtime.global.prod.js"></script>
-    <script>
-      const { createApp, h, ref, onBeforeUnmount } = Vue
-      const e = (t, p, ...c) => h(t, p, c)
-      const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-      const lev = (a, b) => {
-        let p = [...Array(b.length + 1).keys()]
-        for (let i = 1; i <= a.length; i++) {
-          const c = [i]
-          for (let j = 1; j <= b.length; j++)
-            c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-          p = c
-        }
-        return p[b.length]
-      }
-      const shuffle = (a) => {
-        a = a.slice()
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = (Math.random() * (i + 1)) | 0
-          ;[a[i], a[j]] = [a[j], a[i]]
-        }
-        return a
-      }
-      const RAWQ = `1|Essentials|Which function creates a Vue 3 application instance?|createApp()|new Vue()|Vue.create()|mountApp()|createApp from vue builds an app; new Vue() is Vue 2.
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vue Dive</title>
+<style>
+:root{--bg:#eef5f8;--card:#fff;--text:#12232e;--mut:#5a6f7c;--line:#cbdbe3;--acc:#0e7c9b;--accfg:#fff;--good:#1f8a57;--bad:#c2410c;--bar:#d8e7ee;
+--app-h:100dvh;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07131c;--card:#0f2230;--text:#e4f1f7;--mut:#8fa9b8;--line:#1f3a4b;--acc:#38bdf8;--accfg:#04121b;--good:#5fd69b;--bad:#ff8a5c;--bar:#16303f}}
+:root[data-theme="dark"]{--bg:#07131c;--card:#0f2230;--text:#e4f1f7;--mut:#8fa9b8;--line:#1f3a4b;--acc:#38bdf8;--accfg:#04121b;--good:#5fd69b;--bad:#ff8a5c;--bar:#16303f}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{position:fixed;left:0;right:0;top:0;height:var(--app-h);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
+#app{max-width:560px;margin:0 auto;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sea{position:relative;height:210px;overflow:hidden;border-radius:0 0 22px 22px;color:#fff}
+.rays{position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 38px,rgba(255,255,255,.12) 38px 62px);transition:opacity 1s}
+.sub{position:absolute;left:50%;top:62px;margin-left:-65px;animation:bob 3s ease-in-out infinite}
+.sub svg,.fish svg,.angler svg{display:block}
+.prop{transform-origin:8px 40px;transform-box:fill-box;animation:prop .25s linear infinite}
+.fish{position:absolute;top:140px;left:-60px;animation:swim 14s linear infinite}
+.angler{position:absolute;top:30px;left:-90px;animation:swim 22s linear infinite 3s}
+.glow{animation:glow 1.2s ease-in-out infinite}
+.bub{position:absolute;bottom:-12px;width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);animation:rise 6s linear infinite}
+.depth{position:absolute;left:14px;bottom:10px;font:800 1.7rem/1 ui-monospace,Menlo,Consolas,monospace;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.mute{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.3);border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
+@keyframes bob{50%{transform:translateY(8px) rotate(2deg)}}
+@keyframes prop{50%{transform:scaleY(.4)}}
+@keyframes swim{to{transform:translateX(700px)}}
+@keyframes rise{to{transform:translateY(-240px)}}
+@keyframes glow{50%{opacity:.35}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes drop{from{transform:translateY(-6px);opacity:0}}
+.panel{padding:16px}
+h1{font:800 2.2rem/1.05 "Trebuchet MS",system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:1.35rem;line-height:1.25;margin:6px 0 12px}
+p{margin:0 0 12px;color:var(--mut)}
+.tiers{display:grid;gap:6px;margin:0 0 14px}
+.tr{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.92rem}
+.tr i{width:12px;height:12px;border-radius:50%;margin-right:10px;display:inline-block}
+button.go{background:var(--acc);color:var(--accfg);border:0;border-radius:12px;padding:12px 22px;font:700 1rem inherit;cursor:pointer}
+button.go:disabled{opacity:.5}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem;color:var(--mut)}
+.tbar{height:6px;background:var(--bar);border-radius:3px;margin:6px 0 10px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--acc);transition:width 1s linear}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;font-weight:600;text-align:left;padding:13px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
+input{flex:1;min-width:0;font:inherit;font-size:1.1rem;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text)}
+input:focus{outline:none;border-color:var(--acc)}
+.pop{text-align:center;animation:pop .5s ease-out both;margin:2px 0 12px}
+.pop b{display:block;font:800 1.9rem/1.1 "Trebuchet MS",system-ui,sans-serif}
+.pop span{color:var(--mut)}
+.row{position:relative;display:flex;justify-content:space-between;gap:10px;padding:5px 10px;margin-bottom:4px;border-radius:8px;overflow:hidden;font-size:.92rem;animation:drop .3s ease-out both}
+.row u{position:absolute;left:0;top:0;bottom:0;opacity:.35;z-index:0;text-decoration:none}
+.row span{position:relative;z-index:1}
+.row.me{outline:2px solid var(--text);font-weight:700}
+.big{font:800 3rem/1 ui-monospace,Menlo,Consolas,monospace;margin:4px 0}
+.res{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.opt.good{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.opt:disabled{cursor:default;color:var(--text)}
+.go{margin-top:12px}
+.fish svg{transform:scaleX(-1)}
+pre{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 0;overflow-x:auto;font:.85rem/1.6 ui-monospace,Menlo,Consolas,monospace}
+pre code{display:block;padding:0 14px;white-space:pre}
+.why{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:8px;color:var(--text);font-size:.95rem}
+.mus{right:54px}
+.sub::after{content:"";position:absolute;left:111px;top:6px;width:210px;height:64px;background:linear-gradient(90deg,rgba(255,244,170,.85),rgba(255,244,170,0));clip-path:polygon(0 44%,100% 0,100% 100%,0 56%);opacity:var(--beam,.2);pointer-events:none;filter:blur(1px)}
+.zone{position:absolute;left:14px;bottom:40px;font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.jelly{position:absolute;left:78%;top:40px;animation:drift 7s ease-in-out infinite}
+.j2{left:12%;top:110px;animation-duration:9s;animation-delay:-3s}
+.whale{position:absolute;top:118px;left:-190px;animation:swimw 46s linear infinite}
+.vent{position:absolute;bottom:0;left:62%}
+.jelly svg,.whale svg,.vent svg{display:block}
+@keyframes drift{50%{transform:translateY(34px)}}
+@keyframes swimw{to{transform:translateX(900px)}}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{margin-top:0;text-align:left;display:flex;flex-direction:column;gap:2px}
+.mode span{font-size:.78rem;font-weight:500;opacity:.85}
+.bug{border:1px solid var(--line);border-radius:10px;overflow-x:auto;margin:0 0 12px;background:var(--card)}
+.ln{display:flex;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:4px 12px;cursor:pointer;font:.85rem/1.6 ui-monospace,Menlo,Consolas,monospace}
+.ln:hover:not(:disabled){background:var(--bar)}
+.ln i{color:var(--mut);font-style:normal;min-width:1.2em}
+.ln code{white-space:pre}
+.ln:disabled{cursor:default}
+.ln.good{background:color-mix(in srgb,var(--good) 22%,var(--card))}
+.ln.bad{background:color-mix(in srgb,var(--bad) 22%,var(--card))}
+.typ{display:flex;gap:8px}
+.ans{margin:12px 0 0;font-weight:600}
+.whale svg{transform:scaleX(-1)}
+.dock{position:absolute;inset:0;pointer-events:none}
+.dock.land{animation:land 2.6s ease-in-out forwards}
+.land .sub{animation-play-state:paused}
+.land .prop{animation:prop .5s linear 5}
+.seabed{position:absolute;left:-5%;right:-5%;bottom:0;height:36px;border-radius:50% 50% 0 0/100% 100% 0 0;background:radial-gradient(circle at 18% 55%,#8a774c 0 4px,transparent 5px),radial-gradient(circle at 72% 45%,#8a774c 0 5px,transparent 6px),radial-gradient(circle at 88% 70%,#a38e5c 0 3px,transparent 4px),#bda772;filter:brightness(.75);transform:translateY(110%);transition:transform 2.2s ease-out}
+.seabed.up{transform:none}
+@keyframes land{0%{transform:translateY(0)}78%{transform:translateY(50px)}88%{transform:translateY(47px)}100%{transform:translateY(50px)}}
+.back{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:20px}
+.shrimp{position:absolute;top:165px;left:105%;animation:scut 24s linear infinite -6s}
+.shrimp svg{display:block;animation:hop .6s ease-in-out infinite}
+@keyframes scut{to{transform:translateX(-760px)}}
+@keyframes hop{50%{transform:translateY(-4px) rotate(-4deg)}}
+.octo{position:absolute;top:96px;left:-110px;animation:octo 38s linear infinite -8s}
+.octo svg{display:block;transform-origin:50% 30%;animation:jet 1.6s ease-in-out infinite}
+.tents{transform-origin:45px 44px;animation:wig 1.6s ease-in-out infinite}
+@keyframes octo{0%,45%{transform:translate(0,0)}60%{transform:translate(180px,-26px)}75%{transform:translate(380px,18px)}100%{transform:translate(720px,-14px)}}
+@keyframes jet{50%{transform:scale(.92,1.1)}}
+@keyframes wig{50%{transform:skewX(8deg) scaleY(1.06)}}
+.lamp{position:absolute;left:calc(50% + 40px);top:62px;width:230px;height:110px;background:radial-gradient(ellipse at 10% 45%,rgba(255,236,150,.5),transparent 68%);pointer-events:none}
+</style>
+<script>(function(){function s(){document.documentElement.style.setProperty('--app-h',Math.round(window.visualViewport?visualViewport.height:innerHeight)+'px')}s();addEventListener('resize',s);addEventListener('orientationchange',function(){setTimeout(s,150)});if(window.visualViewport)visualViewport.addEventListener('resize',s)})()</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.runtime.global.prod.js"></script>
+<script>
+const {createApp,h,ref,onBeforeUnmount}=Vue;
+const e=(t,p,...c)=>h(t,p,c);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const RAWQ=`1|Essentials|Which function creates a Vue 3 application instance?|createApp()|new Vue()|Vue.create()|mountApp()|createApp from vue builds an app; new Vue() is Vue 2.
 1|Essentials|Which method attaches a Vue app to a DOM element?|app.mount('#app')|app.attach('#app')|app.render('#app')|app.start('#app')|mount() renders the app into the given container.
 2|Essentials|Where do you set app-wide config such as an error handler?|app.config|app.options|app.settings|createApp.global|app.config holds global options like errorHandler.
 2|Essentials|Can one page host multiple Vue apps?|Yes, each createApp() is independent|No, only one per page|Only with Vue Router|Only with Pinia|Each createApp call makes an isolated app with its own config.
@@ -1116,53 +543,21 @@
 2|Props|Which prop option runs a custom check on a prop's value?|validator|check|rule|assert|A validator function returns true for valid values. Vue warns in development when it returns false.
 3|Props|A component declares disabled: Boolean. What is the prop when it is used as <Comp disabled />?|true|An empty string|undefined|false|Boolean casting turns a present but empty attribute into true. An absent prop is false.
 3|Testing|What does shallowMount do differently from mount?|Replaces child components with stubs|Skips the component's own setup|Mounts without a DOM|Renders only the first child|Children render as stubs such as child-stub, so you test the component in isolation.
-3|SSR|Which function renders an app to an HTML string on the server?|renderToString from vue/server-renderer|hydrate() from vue|app.toHTML()|app.renderToString()|renderToString takes an app instance and resolves to its markup. hydrate() attaches to existing markup on the client.`
-      const SUB =
-        '<svg viewBox="0 0 140 70" width="130"><rect x="60" y="4" width="6" height="14" fill="#c99a06"/><rect x="60" y="4" width="16" height="5" rx="2" fill="#c99a06"/><ellipse cx="70" cy="40" rx="52" ry="22" fill="#f5c518"/><circle cx="48" cy="38" r="8" fill="#bde8ff" stroke="#c99a06" stroke-width="3"/><circle cx="72" cy="38" r="8" fill="#bde8ff" stroke="#c99a06" stroke-width="3"/><circle cx="96" cy="38" r="8" fill="#bde8ff" stroke="#c99a06" stroke-width="3"/><path d="M20 40 L8 30 V50z" fill="#c99a06"/><rect x="112" y="35" width="11" height="12" rx="4" fill="#c99a06"/><circle cx="118" cy="41" r="3.6" fill="#fff7c2"/><ellipse class="prop" cx="6" cy="40" rx="3" ry="13" fill="#8a6a00"/></svg>'
-      const FISH =
-        '<svg viewBox="0 0 60 30" width="46"><path d="M2 15Q20 0 42 15Q20 30 2 15zM42 15L58 4V26z" fill="#06223a" opacity=".5"/></svg>'
-      const ANG =
-        '<svg viewBox="0 0 80 60" width="70"><path d="M10 40Q30 10 62 34Q40 56 10 40z" fill="#050f1c"/><circle cx="52" cy="32" r="3" fill="#fff"/><path d="M30 20Q30 4 46 6" stroke="#050f1c" fill="none" stroke-width="2"/><circle class="glow" cx="46" cy="6" r="5" fill="#fff59d"/></svg>'
-      const OCT =
-        '<svg viewBox="0 0 90 84" width="84"><g class="tents" fill="none" stroke="#b24882" stroke-width="6" stroke-linecap="round"><path d="M28 44Q16 56 24 68Q28 76 18 80"/><path d="M36 46Q30 62 36 72Q40 78 34 82"/><path d="M45 47Q45 62 47 72"/><path d="M54 46Q60 62 54 72Q50 78 56 82"/><path d="M62 44Q74 56 66 68Q62 76 72 80"/></g><ellipse cx="45" cy="28" rx="25" ry="23" fill="#d05a96"/><ellipse cx="38" cy="19" rx="9" ry="5" fill="#e98ab8" opacity=".6"/><circle cx="36" cy="34" r="6" fill="#fff"/><circle cx="54" cy="34" r="6" fill="#fff"/><circle cx="37" cy="35" r="3" fill="#1a0b14"/><circle cx="55" cy="35" r="3" fill="#1a0b14"/></svg>'
-      const JEL =
-        '<svg viewBox="0 0 40 56" width="36"><path class="glow" d="M4 24Q4 4 20 4Q36 4 36 24Z" fill="#c4a1ff"/><path d="M10 26Q8 40 12 52M18 26Q20 42 16 54M26 26Q24 40 28 52M32 26Q34 38 30 50" stroke="#c4a1ff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>'
-      const WHL =
-        '<svg viewBox="0 0 160 60" width="150"><path d="M4 30Q30 4 90 12Q130 18 140 30L158 12L156 34L158 52L140 36Q110 56 60 52Q20 50 4 30Z" fill="#02080f" opacity=".55"/></svg>'
-      const VNT =
-        '<svg viewBox="0 0 90 40" width="90"><path d="M0 40Q18 12 34 6Q42 2 50 6Q70 14 90 40Z" fill="#0a1a24"/><circle class="glow" cx="42" cy="6" r="6" fill="#ff7a2f"/><circle class="glow" cx="30" cy="12" r="4" fill="#ffb347"/></svg>'
-      const ZONES = [
-        [5500, 'Hadal zone'],
-        [3500, 'Abyssal zone'],
-        [1500, 'Midnight zone'],
-        [300, 'Twilight zone'],
-        [0, 'Sunlight zone'],
-      ]
-      const SHR =
-        '<svg viewBox="-2 -2 46 30" width="36"><path d="M5 10Q0 4 3 0M7 11Q4 6 8 2" stroke="#ff9a76" fill="none" stroke-width="1" stroke-linecap="round"/><path d="M10 14Q12 4 26 4Q38 5 38 15Q38 21 32 22L30 18Q34 17 33 14Q32 9 26 9Q18 9 16 15Z" fill="#ff9a76"/><path d="M10 14L3 12L12 10Z" fill="#ff9a76"/><path d="M32 22L40 25L37 18Z" fill="#ff7a52"/><path d="M16 16L14 22M20 17L19 23M24 17L24 23" stroke="#ff7a52" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="10.5" r="1.5" fill="#1a0b14"/></svg>'
-      const TIERS = [
-        { n: 'Easy', pts: 40, c: '#38bdf8' },
-        { n: 'Medium', pts: 70, c: '#a78bfa' },
-        { n: 'Hard', pts: 100, c: '#f59e0b' },
-      ]
-      const RANKS = [
-        [5000, 'Trench Master'],
-        [3500, 'Abyss Walker'],
-        [2200, 'Midnight Explorer'],
-        [1200, 'Twilight Diver'],
-        [500, 'Reef Runner'],
-        [0, 'Surface Dweller'],
-      ]
-      const Q = RAWQ.trim()
-        .split('\n')
-        .map((l) => {
-          const [d, t, q, a, ...w] = l.split('|'),
-            y = w.pop(),
-            [qt, cd] = q.split('§')
-          return { d: +d, t, q: qt, code: cd && cd.replace(/¶/g, '\n'), a, o: [a, ...w], why: y }
-        })
-      const N = Q.length
-      const BUGRAW = `1|Reactivity|const count = ref(0)¶function inc() {¶  count++¶}|3|count.value++|Inside script code a ref is changed through .value. count++ treats the ref object itself as a number.
+3|SSR|Which function renders an app to an HTML string on the server?|renderToString from vue/server-renderer|hydrate() from vue|app.toHTML()|app.renderToString()|renderToString takes an app instance and resolves to its markup. hydrate() attaches to existing markup on the client.`;
+const SUB='<svg viewBox="0 0 140 70" width="130"><rect x="60" y="4" width="6" height="14" fill="#c99a06"/><rect x="60" y="4" width="16" height="5" rx="2" fill="#c99a06"/><ellipse cx="70" cy="40" rx="52" ry="22" fill="#f5c518"/><circle cx="48" cy="38" r="8" fill="#bde8ff" stroke="#c99a06" stroke-width="3"/><circle cx="72" cy="38" r="8" fill="#bde8ff" stroke="#c99a06" stroke-width="3"/><circle cx="96" cy="38" r="8" fill="#bde8ff" stroke="#c99a06" stroke-width="3"/><path d="M20 40 L8 30 V50z" fill="#c99a06"/><rect x="112" y="35" width="11" height="12" rx="4" fill="#c99a06"/><circle cx="118" cy="41" r="3.6" fill="#fff7c2"/><ellipse class="prop" cx="6" cy="40" rx="3" ry="13" fill="#8a6a00"/></svg>';
+const FISH='<svg viewBox="0 0 60 30" width="46"><path d="M2 15Q20 0 42 15Q20 30 2 15zM42 15L58 4V26z" fill="#06223a" opacity=".5"/></svg>';
+const ANG='<svg viewBox="0 0 80 60" width="70"><path d="M10 40Q30 10 62 34Q40 56 10 40z" fill="#050f1c"/><circle cx="52" cy="32" r="3" fill="#fff"/><path d="M30 20Q30 4 46 6" stroke="#050f1c" fill="none" stroke-width="2"/><circle class="glow" cx="46" cy="6" r="5" fill="#fff59d"/></svg>';
+const OCT='<svg viewBox="0 0 90 84" width="84"><g class="tents" fill="none" stroke="#b24882" stroke-width="6" stroke-linecap="round"><path d="M28 44Q16 56 24 68Q28 76 18 80"/><path d="M36 46Q30 62 36 72Q40 78 34 82"/><path d="M45 47Q45 62 47 72"/><path d="M54 46Q60 62 54 72Q50 78 56 82"/><path d="M62 44Q74 56 66 68Q62 76 72 80"/></g><ellipse cx="45" cy="28" rx="25" ry="23" fill="#d05a96"/><ellipse cx="38" cy="19" rx="9" ry="5" fill="#e98ab8" opacity=".6"/><circle cx="36" cy="34" r="6" fill="#fff"/><circle cx="54" cy="34" r="6" fill="#fff"/><circle cx="37" cy="35" r="3" fill="#1a0b14"/><circle cx="55" cy="35" r="3" fill="#1a0b14"/></svg>';
+const JEL='<svg viewBox="0 0 40 56" width="36"><path class="glow" d="M4 24Q4 4 20 4Q36 4 36 24Z" fill="#c4a1ff"/><path d="M10 26Q8 40 12 52M18 26Q20 42 16 54M26 26Q24 40 28 52M32 26Q34 38 30 50" stroke="#c4a1ff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
+const WHL='<svg viewBox="0 0 160 60" width="150"><path d="M4 30Q30 4 90 12Q130 18 140 30L158 12L156 34L158 52L140 36Q110 56 60 52Q20 50 4 30Z" fill="#02080f" opacity=".55"/></svg>';
+const VNT='<svg viewBox="0 0 90 40" width="90"><path d="M0 40Q18 12 34 6Q42 2 50 6Q70 14 90 40Z" fill="#0a1a24"/><circle class="glow" cx="42" cy="6" r="6" fill="#ff7a2f"/><circle class="glow" cx="30" cy="12" r="4" fill="#ffb347"/></svg>';
+const ZONES=[[5500,'Hadal zone'],[3500,'Abyssal zone'],[1500,'Midnight zone'],[300,'Twilight zone'],[0,'Sunlight zone']];
+const SHR='<svg viewBox="-2 -2 46 30" width="36"><path d="M5 10Q0 4 3 0M7 11Q4 6 8 2" stroke="#ff9a76" fill="none" stroke-width="1" stroke-linecap="round"/><path d="M10 14Q12 4 26 4Q38 5 38 15Q38 21 32 22L30 18Q34 17 33 14Q32 9 26 9Q18 9 16 15Z" fill="#ff9a76"/><path d="M10 14L3 12L12 10Z" fill="#ff9a76"/><path d="M32 22L40 25L37 18Z" fill="#ff7a52"/><path d="M16 16L14 22M20 17L19 23M24 17L24 23" stroke="#ff7a52" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="10.5" r="1.5" fill="#1a0b14"/></svg>';
+const TIERS=[{n:'Easy',pts:40,c:'#38bdf8'},{n:'Medium',pts:70,c:'#a78bfa'},{n:'Hard',pts:100,c:'#f59e0b'}];
+const RANKS=[[5000,'Trench Master'],[3500,'Abyss Walker'],[2200,'Midnight Explorer'],[1200,'Twilight Diver'],[500,'Reef Runner'],[0,'Surface Dweller']];
+const Q=RAWQ.trim().split('\n').map(l=>{const[d,t,q,a,...w]=l.split('|'),y=w.pop(),[qt,cd]=q.split('§');return{d:+d,t,q:qt,code:cd&&cd.replace(/¶/g,'\n'),a,o:[a,...w],why:y}});
+const N=Q.length;
+const BUGRAW=`1|Reactivity|const count = ref(0)¶function inc() {¶  count++¶}|3|count.value++|Inside script code a ref is changed through .value. count++ treats the ref object itself as a number.
 3|Composables|export function useCounter() {¶  const count = ref(0)¶  return count.value¶}|3|return { count }|Returning .value hands back a plain number and loses reactivity. Return the ref itself.
 2|Watchers|const user = reactive({ name: 'Ann' })¶watch(user.name, (n) => {¶  console.log(n)¶})|2|watch(() => user.name, (n) => {|user.name is just a string. A watch source must be a ref, a reactive object, a getter or an array of these.
 2|Reactivity|const state = reactive({ x: 1 })¶const { x } = state¶// x should follow state.x|2|const { x } = toRefs(state)|Plain destructuring copies the value and loses reactivity. toRefs keeps each property linked to the source.
@@ -1175,595 +570,69 @@
 2|Emits|const emit = defineEmits(['save'])¶function onSave() {¶  emit('saved', form)¶}|3|emit('save', form)|The emitted name must match the declared event: save, not saved.
 2|State|const store = useCounterStore()¶const { count } = store|2|const { count } = storeToRefs(store)|Destructuring state from a store loses reactivity. storeToRefs keeps it.
 1|Router|const router = useRoute()¶router.push('/home')|1|const router = useRouter()|useRoute reads the current route. useRouter returns the router that has push.
-3|Render|export default {¶  render() {¶    return h('div', 'Hello', { class: 'greeting' })¶  }¶}|3|return h('div', { class: 'greeting' }, 'Hello')|h() takes props second and children third.`
-      const BUGS = BUGRAW.trim()
-        .split('\n')
-        .map((l) => {
-          const [d, t, c, b, fix, why] = l.split('|')
-          return {
-            kind: 'bug',
-            d: +d,
-            t,
-            lines: c.split('¶'),
-            b: +b - 1,
-            a: fix,
-            why,
-            q: 'Which line has the bug?',
-          }
-        })
-      const SHORT = Q.filter(
-        (q) => !/\s/.test(q.a) && q.a.length <= 32 && !/^(true|false|yes|no|none)$/i.test(q.a),
-      )
-      const App = {
-        setup() {
-          const ph = ref('intro'),
-            mode = ref('mc'),
-            typed = ref(''),
-            qs = ref([]),
-            i = ref(0),
-            opts = ref([]),
-            res = ref([]),
-            depth = ref(0),
-            shown = ref(0),
-            muted = ref(false),
-            cur = ref(null)
-          const best = ref(
-            (() => {
-              try {
-                return +localStorage.getItem('vuedive2') || 0
-              } catch (_) {
-                return 0
-              }
-            })(),
-          )
-          let ac
-          const mus = ref(true)
-          let mt = null,
-            nt = 0,
-            bus = null,
-            mg = null,
-            ci = 0
-          const AC = () => {
-            ac = ac || new (window.AudioContext || window.webkitAudioContext)()
-            if (ac.state === 'suspended') ac.resume()
-            return ac
-          }
-          const mf = (n) => 146.83 * Math.pow(2, n / 12)
-          const CH = [
-            [-12, 0, 3, 7, 10, 14],
-            [-16, -4, 0, 3, 7, 10],
-            [-9, -5, -2, 2, 5, 9],
-            [-14, -2, 2, 5, 10, 12],
-          ]
-          const mkbus = () => {
-            mg = ac.createGain()
-            mg.connect(ac.destination)
-            bus = ac.createGain()
-            const dl = ac.createDelay(2),
-              fb = ac.createGain(),
-              lp = ac.createBiquadFilter()
-            dl.delayTime.value = 0.67
-            fb.gain.value = 0.58
-            lp.type = 'lowpass'
-            lp.frequency.value = 1500
-            bus.connect(mg)
-            bus.connect(dl)
-            dl.connect(lp)
-            lp.connect(fb)
-            fb.connect(dl)
-            lp.connect(mg)
-          }
-          const pad = (f, t, d) => {
-            ;[-7, 7].forEach((dt) => {
-              const o = ac.createOscillator(),
-                g = ac.createGain(),
-                fl = ac.createBiquadFilter()
-              o.type = 'sine'
-              o.frequency.value = f
-              o.detune.value = dt
-              fl.type = 'lowpass'
-              fl.frequency.value = 700
-              g.gain.setValueAtTime(0.0001, t)
-              g.gain.linearRampToValueAtTime(0.03, t + d * 0.45)
-              g.gain.linearRampToValueAtTime(0.0001, t + d)
-              o.connect(fl)
-              fl.connect(g)
-              g.connect(bus)
-              o.start(t)
-              o.stop(t + d + 0.1)
-            })
-          }
-          const bell = (f, t) => {
-            const o = ac.createOscillator(),
-              g = ac.createGain()
-            o.type = 'sine'
-            o.frequency.value = f
-            g.gain.setValueAtTime(0.0001, t)
-            g.gain.exponentialRampToValueAtTime(0.04, t + 0.06)
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 5)
-            o.connect(g)
-            g.connect(bus)
-            o.start(t)
-            o.stop(t + 5.2)
-          }
-          const sched = () => {
-            if (!mus.value || muted.value || !ac || !bus) return
-            while (nt < ac.currentTime + 1.5) {
-              const ch = CH[ci % 4]
-              ch.forEach((n) => pad(mf(n), nt, 11))
-              for (let k = 0; k < 3; k++) {
-                const n = ch[2 + ((Math.random() * 4) | 0)] + (Math.random() < 0.5 ? 12 : 24)
-                bell(mf(n), nt + 1.5 + k * 2 + Math.random() * 1.2)
-              }
-              nt += 8
-              ci++
-            }
-          }
-          const startM = () => {
-            try {
-              AC()
-              clearInterval(mt)
-              mkbus()
-              nt = ac.currentTime + 0.1
-              ci = 0
-              mt = setInterval(() => {
-                try {
-                  sched()
-                } catch (_) {}
-              }, 500)
-            } catch (_) {}
-          }
-          const stopM = () => {
-            clearInterval(mt)
-            if (mg && ac) mg.gain.setTargetAtTime(0, ac.currentTime, 0.08)
-          }
-          const snd = (f, d = 0.12, t = 'sine', v = 0.15, at = 0) => {
-            if (muted.value) return
-            try {
-              ac = ac || new (window.AudioContext || window.webkitAudioContext)()
-              const o = ac.createOscillator(),
-                g = ac.createGain(),
-                s = ac.currentTime + at
-              o.type = t
-              o.frequency.value = f
-              g.gain.setValueAtTime(v, s)
-              g.gain.exponentialRampToValueAtTime(0.001, s + d)
-              o.connect(g)
-              g.connect(ac.destination)
-              o.start(s)
-              o.stop(s + d)
-            } catch (_) {}
-          }
-          const dock = () => {
-            if (muted.value) return
-            try {
-              ac = ac || new (window.AudioContext || window.webkitAudioContext)()
-              const t = ac.currentTime,
-                o = ac.createOscillator(),
-                g = ac.createGain()
-              o.type = 'sawtooth'
-              o.frequency.setValueAtTime(240, t)
-              o.frequency.exponentialRampToValueAtTime(70, t + 2.05)
-              g.gain.setValueAtTime(0.0001, t)
-              g.gain.linearRampToValueAtTime(0.045, t + 0.3)
-              g.gain.linearRampToValueAtTime(0.0001, t + 2.1)
-              o.connect(g)
-              g.connect(ac.destination)
-              o.start(t)
-              o.stop(t + 2.2)
-              snd(95, 0.2, 'triangle', 0.3, 2.05)
-              snd(60, 0.35, 'sine', 0.3, 2.05)
-              snd(880, 0.5, 'sine', 0.1, 2.4)
-              snd(1175, 0.6, 'sine', 0.09, 2.55)
-            } catch (_) {}
-          }
-          const tween = (to) => {
-            const from = shown.value,
-              t0 = performance.now()
-            const f = (n) => {
-              const k = Math.min((n - t0) / 1000, 1)
-              shown.value = from + (to - from) * (1 - Math.pow(1 - k, 3))
-              if (k < 1) requestAnimationFrame(f)
-            }
-            requestAnimationFrame(f)
-          }
-          const stats = ref(
-            (() => {
-              try {
-                return JSON.parse(localStorage.getItem('vuedive_stats')) || {}
-              } catch (_) {
-                return {}
-              }
-            })(),
-          )
-          const rec = (q, ok) => {
-            const s = stats.value,
-              t = (s.t = s.t || {}),
-              m = (s.m = s.m || {}),
-              v = (t[q.t] = t[q.t] || [0, 0])
-            v[1]++
-            if (ok) v[0]++
-            if (v[1] > 12) {
-              v[0] *= 0.8
-              v[1] *= 0.8
-            }
-            if (q.kind !== 'bug') {
-              if (ok) delete m[q.q]
-              else m[q.q] = 1
-            }
-            try {
-              localStorage.setItem('vuedive_stats', JSON.stringify(s))
-            } catch (_) {}
-            stats.value = { ...s }
-          }
-          const weakest = () =>
-            Object.entries(stats.value.t || {})
-              .filter(([, v]) => v[1] >= 2)
-              .sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])
-              .slice(0, 3)
-          const weak = () => {
-            const s = stats.value.t || {},
-              m = stats.value.m || {}
-            return Q.map((q) => {
-              const [r, n] = s[q.t] || [0, 0],
-                w = 1 + 5 * (1 - (n ? r / n : 0.5)) + (m[q.q] ? 3 : 0)
-              return [Math.pow(Math.random(), 1 / w), q]
-            })
-              .sort((a, b) => b[0] - a[0])
-              .slice(0, 20)
-              .map((x) => x[1])
-          }
-          const chk = (q, o) => {
-            if (q.kind === 'bug') return o === q.b
-            if (mode.value === 'type') {
-              const x = norm(o),
-                y = norm(q.a)
-              return x === y || (y.length >= 7 && lev(x, y) <= 1)
-            }
-            return o === q.a
-          }
-          const round = () => {
-            const q = qs.value[i.value]
-            opts.value = q.o ? shuffle(q.o) : []
-            typed.value = ''
-            ph.value = 'play'
-          }
-          const start = (m) => {
-            mode.value = m
-            qs.value =
-              m === 'bug'
-                ? shuffle(BUGS).slice(0, 10)
-                : m === 'type'
-                  ? shuffle(SHORT).slice(0, 20)
-                  : m === 'weak'
-                    ? weak()
-                    : shuffle(Q).slice(0, 20)
-            i.value = 0
-            res.value = []
-            depth.value = 0
-            tween(0)
-            snd(1200, 0.6, 'sine', 0.1)
-            if (mus.value && !muted.value) startM()
-            round()
-          }
-          const pick = (o) => {
-            if (ph.value !== 'play') return
-            const q = qs.value[i.value],
-              ok = chk(q, o),
-              pts = ok ? TIERS[q.d - 1].pts : 0
-            rec(q, ok)
-            cur.value = { o, ok, pts }
-            res.value.push({ t: q.t, ok, pts })
-            depth.value += pts * 3.5
-            tween(depth.value)
-            if (ok)
-              [0, 1, 2, 3].forEach((j) =>
-                snd(330 * Math.pow(2, (j * 2 + q.d) / 12), 0.18, 'triangle', 0.14, j * 0.09),
-              )
-            else snd(140, 0.35, 'sawtooth', 0.1)
-            ph.value = 'reveal'
-          }
-          const next = () => {
-            if (i.value >= qs.value.length - 1) {
-              ph.value = 'end'
-              if (depth.value > best.value) {
-                best.value = depth.value
-                try {
-                  localStorage.setItem('vuedive2', depth.value)
-                } catch (_) {}
-              }
-              dock()
-              return
-            }
-            i.value++
-            round()
-          }
-          return () => {
-            const D = shown.value,
-              f = Math.pow(Math.min(D / 4500, 1), 0.75),
-              zone = ZONES.find((z) => D >= z[0])[1]
-            const bubs = [8, 22, 35, 50, 63, 78, 90].map((l, k) =>
-              e('span', {
-                class: 'bub',
-                style: {
-                  left: l + '%',
-                  animationDelay: -k * 0.9 + 's',
-                  animationDuration: 5 + (k % 3) + 's',
-                },
-              }),
-            )
-            const scene = e(
-              'div',
-              {
-                class: 'sea',
-                style: {
-                  background: `linear-gradient(hsl(${200 + 20 * f} 85% ${64 - 60 * f}%),hsl(${220 + 10 * f} 80% ${42 - 39 * f}%))`,
-                },
-              },
-              e('div', { class: 'rays', style: { opacity: Math.max(0, 1 - f * 1.6) } }),
-              ...bubs,
-              e('div', { class: 'seabed' + (ph.value === 'end' ? ' up' : '') }),
-              e('div', { class: 'fish', innerHTML: FISH }),
-              e('div', { class: 'shrimp', innerHTML: SHR }),
-              D >= 1200 ? e('div', { class: 'angler', innerHTML: ANG }) : null,
-              D >= 400 ? e('div', { class: 'jelly', innerHTML: JEL }) : null,
-              D >= 1000 ? e('div', { class: 'jelly j2', innerHTML: JEL }) : null,
-              D >= 1800 ? e('div', { class: 'whale', innerHTML: WHL }) : null,
-              D >= 4500 ? e('div', { class: 'vent', innerHTML: VNT }) : null,
-              e('div', { class: 'octo', innerHTML: OCT }),
-              e(
-                'div',
-                { class: 'dock' + (ph.value === 'end' ? ' land' : '') },
-                e('div', {
-                  class: 'sub',
-                  style: { '--beam': Math.min(1, 0.2 + f * 1.4) },
-                  innerHTML: SUB,
-                }),
-              ),
-              e('div', { class: 'depth' }, Math.round(shown.value).toLocaleString() + ' m'),
-              e('div', { class: 'zone' }, zone),
-              e(
-                'button',
-                {
-                  class: 'mute mus',
-                  'aria-label': 'Toggle music',
-                  style: { opacity: mus.value ? 1 : 0.4 },
-                  onClick: () => {
-                    mus.value = !mus.value
-                    mus.value && !muted.value ? startM() : stopM()
-                  },
-                },
-                '🎵',
-              ),
-              e(
-                'button',
-                {
-                  class: 'mute',
-                  'aria-label': 'Toggle sound',
-                  onClick: () => {
-                    muted.value = !muted.value
-                    muted.value ? stopM() : mus.value && startM()
-                  },
-                },
-                muted.value ? '🔇' : '🔊',
-              ),
-            )
-            let body
-            if (ph.value === 'intro') {
-              body = e(
-                'div',
-                { class: 'panel' },
-                e('h1', null, 'Vue Dive'),
-                e(
-                  'p',
-                  null,
-
-                  'The more Vue.js questions you answer correctly, the deeper you sink!',
-                ),
-                e(
-                  'div',
-                  { class: 'tiers' },
-                  ...TIERS.map((t) =>
-                    e(
-                      'div',
-                      { class: 'tr' },
-                      e('span', null, e('i', { style: { background: t.c } }), t.n),
-                      e('b', null, t.pts + ' pts'),
-                    ),
-                  ),
-                ),
-                e(
-                  'div',
-                  { class: 'modes' },
-                  ...[
-                    ['mc', 'Dive in', '20 random questions'],
-                    ['weak', 'Weak-spot dive', 'Targets your weakest topics'],
-                    ['type', 'Type the answer', 'Recall the exact syntax'],
-                    ['bug', 'Spot the bug', 'Tap the broken line'],
-                  ].map(([m, n, s]) =>
-                    e(
-                      'button',
-                      { class: 'go mode', onClick: () => start(m) },
-                      e('b', null, n),
-                      e('span', null, s),
-                    ),
-                  ),
-                ),
-                weakest().length
-                  ? e(
-                      'p',
-                      { style: { marginTop: '12px' } },
-                      'Weakest topics: ' +
-                        weakest()
-                          .map(([t, v]) => t + ' ' + Math.round((v[0] / v[1]) * 100) + '%')
-                          .join(', '),
-                    )
-                  : null,
-                best.value
-                  ? e(
-                      'p',
-                      { style: { marginTop: '12px' } },
-                      'Deepest dive: ' + best.value.toLocaleString() + ' m',
-                    )
-                  : null,
-              )
-            } else if (ph.value !== 'end') {
-              const q = qs.value[i.value],
-                c = cur.value,
-                rv = ph.value === 'reveal'
-              body = e(
-                'div',
-                { class: 'panel' },
-                e(
-                  'div',
-                  { class: 'top' },
-                  e('span', null, 'Question ' + (i.value + 1) + ' of ' + qs.value.length),
-                  e('span', null, q.t + ' · ' + TIERS[q.d - 1].n),
-                ),
-                e(
-                  'div',
-                  { class: 'tbar' },
-                  e('i', {
-                    style: { width: (i.value / qs.value.length) * 100 + '%', transition: 'none' },
-                  }),
-                ),
-                e('h2', null, q.q),
-                q.code ? e('pre', null, e('code', null, q.code)) : null,
-                q.kind === 'bug'
-                  ? e(
-                      'div',
-                      { class: 'bug' },
-                      ...q.lines.map((ln, k) =>
-                        e(
-                          'button',
-                          {
-                            class:
-                              'ln' + (rv ? (k === q.b ? ' good' : k === c.o ? ' bad' : '') : ''),
-                            disabled: rv,
-                            onClick: () => pick(k),
-                          },
-                          e('i', null, k + 1),
-                          e('code', null, ln),
-                        ),
-                      ),
-                    )
-                  : mode.value === 'type'
-                    ? e(
-                        'div',
-                        { class: 'typ' },
-                        e('input', {
-                          value: typed.value,
-                          disabled: rv,
-                          placeholder: 'Type the answer',
-                          autocapitalize: 'off',
-                          autocorrect: 'off',
-                          spellcheck: false,
-                          onInput: (ev) => {
-                            typed.value = ev.target.value
-                          },
-                          onKeydown: (ev) => {
-                            if (ev.key === 'Enter' && typed.value.trim()) pick(typed.value)
-                          },
-                        }),
-                        e(
-                          'button',
-                          {
-                            class: 'go',
-                            style: { margin: 0 },
-                            disabled: rv || !typed.value.trim(),
-                            onClick: () => pick(typed.value),
-                          },
-                          'Check',
-                        ),
-                      )
-                    : e(
-                        'div',
-                        { class: 'opts' },
-                        ...opts.value.map((o) =>
-                          e(
-                            'button',
-                            {
-                              class:
-                                'opt' + (rv ? (o === q.a ? ' good' : o === c.o ? ' bad' : '') : ''),
-                              disabled: rv,
-                              onClick: () => pick(o),
-                            },
-                            o,
-                          ),
-                        ),
-                      ),
-                rv
-                  ? e(
-                      'div',
-                      { class: 'pop', key: 'p' + i.value, style: { marginTop: '14px' } },
-                      e(
-                        'b',
-                        { style: { color: c.ok ? TIERS[q.d - 1].c : 'var(--bad)' } },
-                        c.ok ? 'Correct +' + c.pts : 'Not quite',
-                      ),
-                      e('span', null, c.ok ? '' : 'Revise: ' + q.t),
-                    )
-                  : null,
-                rv && (q.kind === 'bug' || mode.value === 'type')
-                  ? e(
-                      'p',
-                      { class: 'ans' },
-                      q.kind === 'bug' ? 'Fix: ' : 'Answer: ',
-                      e('code', null, q.a),
-                    )
-                  : null,
-                rv ? e('p', { class: 'why' }, q.why) : null,
-                rv
-                  ? e(
-                      'button',
-                      { class: 'go', onClick: next },
-                      i.value >= qs.value.length - 1 ? 'Land' : 'Next dive',
-                    )
-                  : null,
-              )
-            } else {
-              const d = depth.value,
-                rank = RANKS.find((r) => d >= r[0])[1],
-                ok = res.value.filter((r) => r.ok).length,
-                rev = [...new Set(res.value.filter((r) => !r.ok).map((r) => r.t))]
-              body = e(
-                'div',
-                { class: 'panel' },
-                e('h1', null, rank),
-                e('div', { class: 'big' }, Math.round(d).toLocaleString() + ' m'),
-                e(
-                  'p',
-                  null,
-                  ok +
-                    ' of ' +
-                    qs.value.length +
-                    ' correct. ' +
-                    (d >= best.value && d > 0
-                      ? 'New deepest dive!'
-                      : 'Deepest: ' + best.value.toLocaleString() + ' m'),
-                ),
-                rev.length ? e('p', null, 'Revise: ' + rev.join(', ')) : null,
-                e('button', { class: 'go', onClick: () => start(mode.value) }, 'Dive again'),
-                e(
-                  'button',
-                  {
-                    class: 'go back',
-                    onClick: () => {
-                      stopM()
-                      depth.value = 0
-                      tween(0)
-                      ph.value = 'intro'
-                    },
-                  },
-                  'Back',
-                ),
-              )
-            }
-            return e('div', null, scene, body)
-          }
-        },
-      }
-      createApp(App).mount('#app')
-    </script>
-  </body>
+3|Render|export default {¶  render() {¶    return h('div', 'Hello', { class: 'greeting' })¶  }¶}|3|return h('div', { class: 'greeting' }, 'Hello')|h() takes props second and children third.`;
+const BUGS=BUGRAW.trim().split('\n').map(l=>{const[d,t,c,b,fix,why]=l.split('|');return{kind:'bug',d:+d,t,lines:c.split('¶'),b:+b-1,a:fix,why,q:'Which line has the bug?'}});
+const SHORT=Q.filter(q=>!/\s/.test(q.a)&&q.a.length<=32&&!/^(true|false|yes|no|none)$/i.test(q.a));
+const App={setup(){
+const ph=ref('intro'),mode=ref('mc'),typed=ref(''),qs=ref([]),i=ref(0),opts=ref([]),res=ref([]),depth=ref(0),shown=ref(0),muted=ref(false),cur=ref(null);
+const best=ref((()=>{try{return +localStorage.getItem('vuedive2')||0}catch(_){return 0}})());
+let ac;
+const mus=ref(true);let mt=null,nt=0,bus=null,mg=null,ci=0;
+const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+const mf=n=>146.83*Math.pow(2,n/12);
+const CH=[[-12,0,3,7,10,14],[-16,-4,0,3,7,10],[-9,-5,-2,2,5,9],[-14,-2,2,5,10,12]];
+const mkbus=()=>{mg=ac.createGain();mg.connect(ac.destination);bus=ac.createGain();const dl=ac.createDelay(2),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.67;fb.gain.value=.58;lp.type='lowpass';lp.frequency.value=1500;bus.connect(mg);bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(mg)};
+const pad=(f,t,d)=>{[-7,7].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type='sine';o.frequency.value=f;o.detune.value=dt;fl.type='lowpass';fl.frequency.value=700;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.03,t+d*.45);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(fl);fl.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.1)})};
+const bell=(f,t)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.04,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+5);o.connect(g);g.connect(bus);o.start(t);o.stop(t+5.2)};
+const sched=()=>{if(!mus.value||muted.value||!ac||!bus)return;while(nt<ac.currentTime+1.5){const ch=CH[ci%4];ch.forEach(n=>pad(mf(n),nt,11));for(let k=0;k<3;k++){const n=ch[2+(Math.random()*4|0)]+(Math.random()<.5?12:24);bell(mf(n),nt+1.5+k*2+Math.random()*1.2)}nt+=8;ci++}};
+const startM=()=>{try{AC();clearInterval(mt);mkbus();nt=ac.currentTime+.1;ci=0;mt=setInterval(()=>{try{sched()}catch(_){}},500)}catch(_){}};
+const stopM=()=>{clearInterval(mt);if(mg&&ac)mg.gain.setTargetAtTime(0,ac.currentTime,.08)};
+const snd=(f,d=.12,t='sine',v=.15,at=0)=>{if(muted.value)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(_){}};
+const dock=()=>{if(muted.value)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(70,t+2.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.3);g.gain.linearRampToValueAtTime(.0001,t+2.1);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.2);snd(95,.2,'triangle',.3,2.05);snd(60,.35,'sine',.3,2.05);snd(880,.5,'sine',.1,2.4);snd(1175,.6,'sine',.09,2.55)}catch(_){}};
+const tween=to=>{const from=shown.value,t0=performance.now();const f=n=>{const k=Math.min((n-t0)/1000,1);shown.value=from+(to-from)*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const stats=ref((()=>{try{return JSON.parse(localStorage.getItem('vuedive_stats'))||{}}catch(_){return{}}})());
+const rec=(q,ok)=>{const s=stats.value,t=(s.t=s.t||{}),m=(s.m=s.m||{}),v=(t[q.t]=t[q.t]||[0,0]);v[1]++;if(ok)v[0]++;if(v[1]>12){v[0]*=.8;v[1]*=.8}if(q.kind!=='bug'){if(ok)delete m[q.q];else m[q.q]=1}try{localStorage.setItem('vuedive_stats',JSON.stringify(s))}catch(_){}stats.value={...s}};
+const weakest=()=>Object.entries(stats.value.t||{}).filter(([,v])=>v[1]>=2).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,3);
+const weak=()=>{const s=stats.value.t||{},m=stats.value.m||{};return Q.map(q=>{const[r,n]=s[q.t]||[0,0],w=1+5*(1-(n?r/n:.5))+(m[q.q]?3:0);return[Math.pow(Math.random(),1/w),q]}).sort((a,b)=>b[0]-a[0]).slice(0,20).map(x=>x[1])};
+const chk=(q,o)=>{if(q.kind==='bug')return o===q.b;if(mode.value==='type'){const x=norm(o),y=norm(q.a);return x===y||(y.length>=7&&lev(x,y)<=1)}return o===q.a};
+const round=()=>{const q=qs.value[i.value];opts.value=q.o?shuffle(q.o):[];typed.value='';ph.value='play'};
+const start=m=>{mode.value=m;qs.value=m==='bug'?shuffle(BUGS).slice(0,10):m==='type'?shuffle(SHORT).slice(0,20):m==='weak'?weak():shuffle(Q).slice(0,20);i.value=0;res.value=[];depth.value=0;tween(0);snd(1200,.6,'sine',.1);if(mus.value&&!muted.value)startM();round()};
+const pick=o=>{if(ph.value!=='play')return;const q=qs.value[i.value],ok=chk(q,o),pts=ok?TIERS[q.d-1].pts:0;rec(q,ok);
+cur.value={o,ok,pts};res.value.push({t:q.t,ok,pts});depth.value+=pts*3.5;tween(depth.value);
+if(ok)[0,1,2,3].forEach(j=>snd(330*Math.pow(2,(j*2+q.d)/12),.18,'triangle',.14,j*.09));else snd(140,.35,'sawtooth',.1);ph.value='reveal'};
+const next=()=>{if(i.value>=qs.value.length-1){ph.value='end';if(depth.value>best.value){best.value=depth.value;try{localStorage.setItem('vuedive2',depth.value)}catch(_){}}dock();return}i.value++;round()};
+return()=>{
+const D=shown.value,f=Math.pow(Math.min(D/4500,1),.75),zone=ZONES.find(z=>D>=z[0])[1];
+const bubs=[8,22,35,50,63,78,90].map((l,k)=>e('span',{class:'bub',style:{left:l+'%',animationDelay:(-k*.9)+'s',animationDuration:(5+k%3)+'s'}}));
+const scene=e('div',{class:'sea',style:{background:`linear-gradient(hsl(${200+20*f} 85% ${64-60*f}%),hsl(${220+10*f} 80% ${42-39*f}%))`}},
+e('div',{class:'rays',style:{opacity:Math.max(0,1-f*1.6)}}),...bubs,e('div',{class:'seabed'+(ph.value==='end'?' up':'')}),
+e('div',{class:'fish',innerHTML:FISH}),e('div',{class:'shrimp',innerHTML:SHR}),D>=1200?e('div',{class:'angler',innerHTML:ANG}):null,D>=400?e('div',{class:'jelly',innerHTML:JEL}):null,D>=1000?e('div',{class:'jelly j2',innerHTML:JEL}):null,D>=1800?e('div',{class:'whale',innerHTML:WHL}):null,D>=4500?e('div',{class:'vent',innerHTML:VNT}):null,e('div',{class:'octo',innerHTML:OCT}),e('div',{class:'dock'+(ph.value==='end'?' land':'')},e('div',{class:'sub',style:{'--beam':Math.min(1,.2+f*1.4)},innerHTML:SUB})),
+e('div',{class:'depth'},Math.round(shown.value).toLocaleString()+' m'),e('div',{class:'zone'},zone),
+e('button',{class:'mute mus','aria-label':'Toggle music',style:{opacity:mus.value?1:.4},onClick:()=>{mus.value=!mus.value;mus.value&&!muted.value?startM():stopM()}},'🎵'),e('button',{class:'mute','aria-label':'Toggle sound',onClick:()=>{muted.value=!muted.value;muted.value?stopM():(mus.value&&startM())}},muted.value?'🔇':'🔊'));
+let body;
+if(ph.value==='intro'){
+body=e('div',{class:'panel'},e('h1',null,'Vue Dive'),
+e('p',null,' The more Vue.js questions you answer correctly, the deeper you sink!'),
+e('div',{class:'tiers'},...TIERS.map(t=>e('div',{class:'tr'},e('span',null,e('i',{style:{background:t.c}}),t.n),e('b',null,t.pts+' pts')))),
+e('div',{class:'modes'},...[['mc','Dive in','20 random questions'],['weak','Weak-spot dive','Targets your weakest topics'],['type','Type the answer','Recall the exact syntax'],['bug','Spot the bug','Tap the broken line']].map(([m,n,s])=>e('button',{class:'go mode',onClick:()=>start(m)},e('b',null,n),e('span',null,s)))),weakest().length?e('p',{style:{marginTop:'12px'}},'Weakest topics: '+weakest().map(([t,v])=>t+' '+Math.round(v[0]/v[1]*100)+'%').join(', ')):null,best.value?e('p',{style:{marginTop:'12px'}},'Deepest dive: '+best.value.toLocaleString()+' m'):null);
+}else if(ph.value!=='end'){
+const q=qs.value[i.value],c=cur.value,rv=ph.value==='reveal';
+body=e('div',{class:'panel'},e('div',{class:'top'},e('span',null,'Question '+(i.value+1)+' of '+qs.value.length),e('span',null,q.t+' · '+TIERS[q.d-1].n)),
+e('div',{class:'tbar'},e('i',{style:{width:(i.value/qs.value.length*100)+'%',transition:'none'}})),
+e('h2',null,q.q),q.code?e('pre',null,e('code',null,q.code)):null,
+q.kind==='bug'?e('div',{class:'bug'},...q.lines.map((ln,k)=>e('button',{class:'ln'+(rv?(k===q.b?' good':(k===c.o?' bad':'')):''),disabled:rv,onClick:()=>pick(k)},e('i',null,k+1),e('code',null,ln)))):mode.value==='type'?e('div',{class:'typ'},e('input',{value:typed.value,disabled:rv,placeholder:'Type the answer',autocapitalize:'off',autocorrect:'off',spellcheck:false,onInput:ev=>{typed.value=ev.target.value},onKeydown:ev=>{if(ev.key==='Enter'&&typed.value.trim())pick(typed.value)}}),e('button',{class:'go',style:{margin:0},disabled:rv||!typed.value.trim(),onClick:()=>pick(typed.value)},'Check')):e('div',{class:'opts'},...opts.value.map(o=>e('button',{class:'opt'+(rv?(o===q.a?' good':(o===c.o?' bad':'')):''),disabled:rv,onClick:()=>pick(o)},o))),
+rv?e('div',{class:'pop',key:'p'+i.value,style:{marginTop:'14px'}},e('b',{style:{color:c.ok?TIERS[q.d-1].c:'var(--bad)'}},c.ok?'Correct +'+c.pts:'Not quite'),e('span',null,c.ok?'':'Revise: '+q.t)):null,
+rv&&(q.kind==='bug'||mode.value==='type')?e('p',{class:'ans'},q.kind==='bug'?'Fix: ':'Answer: ',e('code',null,q.a)):null,rv?e('p',{class:'why'},q.why):null,
+rv?e('button',{class:'go',onClick:next},i.value>=qs.value.length-1?'Surface':'Next dive'):null);
+}else{
+const d=depth.value,rank=RANKS.find(r=>d>=r[0])[1],ok=res.value.filter(r=>r.ok).length,rev=[...new Set(res.value.filter(r=>!r.ok).map(r=>r.t))];
+body=e('div',{class:'panel'},e('h1',null,rank),e('div',{class:'big'},Math.round(d).toLocaleString()+' m'),
+e('p',null,ok+' of '+qs.value.length+' correct. '+(d>=best.value&&d>0?'New deepest dive!':'Deepest: '+best.value.toLocaleString()+' m')),
+rev.length?e('p',null,'Revise: '+rev.join(', ')):null,e('button',{class:'go',onClick:()=>start(mode.value)},'Dive again'),e('button',{class:'go back',onClick:()=>{stopM();depth.value=0;tween(0);ph.value='intro'}},'Back'));
+}
+return e('div',null,scene,body)};
+}};
+createApp(App).mount('#app');
+</script>
+</body>
 </html>

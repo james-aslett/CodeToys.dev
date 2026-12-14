@@ -4,10 +4,11 @@
 <title>Yappy Nerd</title>
 <meta name="claude:search" content="Yappy Nerd is a Flappy Bird style arcade game. Tap to flap a nerdy guy with a ginger beard and glasses through pillars decorated with code, over a parallax office background, with a funk soundtrack and an oh sound on every flap. Has music and sound toggles.">
 <style>
-:root{--bg:#e9edf3;--ink:#1b2430;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#e9edf3;--ink:#1b2430;--app-h:100dvh;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--ink:#e8edf4}}
 :root[data-theme="dark"]{--bg:#0f141b;--ink:#e8edf4}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html,body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 #wrap{height:100%;display:grid;place-items:center}
 canvas{display:block;border-radius:8px}
 #tg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;display:flex;gap:8px;z-index:5}
@@ -101,9 +102,10 @@ if(state==='play')txt(score,W/2,90,52);
 if(state==='ready'){txt('YAPPY NERD',W/2,170,36,'#ffb454');txt('Tap to flap',W/2,370,22);txt('Best '+best,W/2,405,16,'#9fe8b8')}
 if(state==='dead'){g.fillStyle='rgba(10,15,25,.55)';g.fillRect(W/2-140,200,280,190);txt('GAME OVER',W/2,250,32,'#ff7a7a');txt('Score '+score,W/2,305,24);txt('Best '+best,W/2,340,20,'#9fe8b8');txt('Tap to retry',W/2,375,16)}}
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
-function fit(){const p=matchMedia('(pointer:coarse)').matches||innerHeight>=innerWidth,nw=p?360:960;if(nw!==W){W=nw;H=p?640:540;GY=p?560:460;state='ready';reset()}
+function setVH(){const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')}
+function fit(){setVH();const p=matchMedia('(pointer:coarse)').matches||innerHeight>=innerWidth,nw=p?360:960;if(nw!==W){W=nw;H=p?640:540;GY=p?560:460;state='ready';reset()}
 const s=Math.min(wrap.clientWidth/W,wrap.clientHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
 const d=Math.min(devicePixelRatio||1,3),r=cv.getBoundingClientRect();cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);g.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
-fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));if(window.visualViewport)visualViewport.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
 requestAnimationFrame(loop);
 </script></body></html>
