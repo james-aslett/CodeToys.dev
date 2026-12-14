@@ -10,9 +10,18 @@ defineProps<{
 
 <style scoped>
 .game-frame {
-  width: 100vw;
+  display: block;
+  width: 100%;
   height: 100vh;
   border: none;
+}
+
+@media (max-width: 767px) {
+  .game-frame {
+    --header-h: 64px;
+    height: calc(100vh - var(--header-h));    /* fallback */
+    height: calc(100dvh - var(--header-h));   /* follows the browser toolbar */
+  }
 }
 
 @media (min-width: 1200px) {
