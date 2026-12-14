@@ -92,10 +92,13 @@ cv.addEventListener('touchcancel',()=>{clearTimeout(ht);holding=held=false});
 cv.addEventListener('click',()=>{if(st==='start'||st==='over')tap()});
 
 /* ---------- drawing ---------- */
-function fit(){const vh=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(vh)+'px');dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;land=W>H*1.1;
+let visB=1e9;const setH=()=>{const vv=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(Math.min(vv,visB))+'px')};
+function fit(){setH();dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;land=W>H*1.1;
  if(land){cell=Math.floor(Math.min((H-28)/ROWS,W*.5/COLS));bx=(W-cell*COLS)/2;by=(H-cell*ROWS)/2}
  else{cell=Math.floor(Math.min((H-110)/ROWS,(W-14)/COLS));bx=(W-cell*COLS)/2;by=H-cell*ROWS-8}}
-addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+/* when embedded in a taller frame, fit to the part that is actually on screen */
+try{const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:1px;height:100%;opacity:0;pointer-events:none';document.body.appendChild(pr);const th=[];for(let i=0;i<=50;i++)th.push(i/50);new IntersectionObserver(es=>{const r=es[es.length-1].intersectionRect;if(r.height>0&&r.top<=1){const b=Math.round(r.bottom);if(b!==visB){visB=b;fit()}}},{threshold:th}).observe(pr)}catch(_){}addEventListener('orientationchange',()=>setTimeout(fit,150));
 
 function path(x0,y0,x1,y1,rad){x.beginPath();x.roundRect(x0,y0,x1-x0,y1-y0,rad)}
 function dc(px,py,s,t,u,r,d,l,a){
