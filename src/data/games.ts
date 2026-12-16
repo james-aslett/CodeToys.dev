@@ -1,0 +1,42 @@
+import BaguettrisButton from '@/assets/images/baguettris-btn.png'
+import SoleDestroyingButton from '@/assets/images/sole-destroying-btn.png'
+import VueDiveButton from '@/assets/images/vue-dive-btn.png'
+import VuetingRangeButton from '@/assets/images/vueting-range-btn.png'
+import YappyNerdButton from '@/assets/images/yappy-nerd-btn.png'
+
+export type GameSection = 'arcade-lounge' | 'learn-while-u-fun'
+
+export interface Game {
+  /** URL path and folder name under public/games/ */
+  path: string
+  title: string
+  section: GameSection
+  image: string
+}
+
+/** Every game on the site. Adding one here creates its route and its button. */
+export const games: Game[] = [
+  { path: 'yappy-nerd', title: 'Yappy Nerd', section: 'arcade-lounge', image: YappyNerdButton },
+  { path: 'baguettris', title: 'Baguettris', section: 'arcade-lounge', image: BaguettrisButton },
+  {
+    path: 'sole-destroying',
+    title: 'Sole Destroying',
+    section: 'arcade-lounge',
+    image: SoleDestroyingButton,
+  },
+  { path: 'vue-dive', title: 'Vue Dive', section: 'learn-while-u-fun', image: VueDiveButton },
+  {
+    path: 'vueting-range',
+    title: 'Vueting Range',
+    section: 'learn-while-u-fun',
+    image: VuetingRangeButton,
+  },
+]
+
+export const gameSrc = (game: Game) => `/games/${game.path}/${game.path}-game.html`
+
+/** Props for GameButton, for the games in one section. */
+export const gameButtons = (section: GameSection) =>
+  games
+    .filter((game) => game.section === section)
+    .map((game) => ({ to: `/${game.path}`, image: game.image, alt: game.title }))

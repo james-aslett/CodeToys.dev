@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 64px;
+  height: var(--header-h);
   background: var(--game-blue);
 }
 
@@ -64,7 +64,7 @@
   .site-header {
     justify-content: space-between;
     padding-left: 50px;
-    margin-bottom: 10px;
+    margin-bottom: var(--header-margin);
     border-bottom: 2px solid #0f2b41;
   }
 

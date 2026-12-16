@@ -7,21 +7,9 @@
 
 <script setup lang="ts">
 import GameButton from '@/components/GameButton.vue'
-import VueDiveButton from '@/assets/images/vue-dive-btn.png'
-import VuetingRangeButton from '@/assets/images/vueting-range-btn.png'
+import { gameButtons } from '@/data/games'
 
-const games = [
-  {
-    to: '/vue-dive',
-    image: VueDiveButton,
-    alt: 'Vue Dive',
-  },
-  {
-    to: '/vueting-range',
-    image: VuetingRangeButton,
-    alt: 'Vueting Range',
-  },
-]
+const games = gameButtons('learn-while-u-fun')
 </script>
 
 <style scoped>

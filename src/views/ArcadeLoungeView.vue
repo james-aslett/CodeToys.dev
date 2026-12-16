@@ -7,27 +7,9 @@
 
 <script setup lang="ts">
 import GameButton from '@/components/GameButton.vue'
-import BaguettrisButton from '@/assets/images/baguettris-btn.png'
-import SoleDestroyingButton from '@/assets/images/sole-destroying-btn.png'
-import YappyNerdButton from '@/assets/images/yappy-nerd-btn.png'
+import { gameButtons } from '@/data/games'
 
-const games = [
-  {
-    to: '/yappy-nerd',
-    image: YappyNerdButton,
-    alt: 'Yappy Nerd',
-  },
-  {
-    to: '/baguettris',
-    image: BaguettrisButton,
-    alt: 'Baguettris',
-  },
-  {
-    to: '/sole-destroying',
-    image: SoleDestroyingButton,
-    alt: 'Sole Destroying',
-  },
-]
+const games = gameButtons('arcade-lounge')
 </script>
 
 <style scoped>

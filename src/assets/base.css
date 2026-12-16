@@ -12,6 +12,11 @@
 
   --game-blue: #07131c;
 
+  /* SiteHeader height, and the space it takes up including its margin */
+  --header-h: 64px;
+  --header-margin: 0px;
+  --header-offset: calc(var(--header-h) + var(--header-margin));
+
   --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
   --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
   --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
@@ -85,4 +90,10 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --header-margin: 10px;
+  }
 }

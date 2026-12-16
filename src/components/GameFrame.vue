@@ -1,10 +1,11 @@
 <template>
-  <iframe :src="src" class="game-frame" />
+  <iframe :src="src" :title="title" class="game-frame" />
 </template>
 
 <script setup lang="ts">
 defineProps<{
   src: string
+  title: string
 }>()
 </script>
 
@@ -12,16 +13,9 @@ defineProps<{
 .game-frame {
   display: block;
   width: 100%;
-  height: 100vh;
+  height: calc(100vh - var(--header-offset)); /* fallback */
+  height: calc(100dvh - var(--header-offset)); /* follows the browser toolbar */
   border: none;
-}
-
-@media (max-width: 767px) {
-  .game-frame {
-    --header-h: 64px;
-    height: calc(100vh - var(--header-h));    /* fallback */
-    height: calc(100dvh - var(--header-h));   /* follows the browser toolbar */
-  }
 }
 
 @media (min-width: 1200px) {
