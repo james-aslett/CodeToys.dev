@@ -33,6 +33,12 @@ defineProps<{
   transform: scale(1.05);
 }
 
+@media (min-width: 1200px) {
+  .game-icon {
+    width: 380px;
+  }
+}
+
 .best {
   display: block;
   margin-top: 0.4rem;

@@ -1,7 +1,9 @@
 <template>
-  <div class="description">Sit back and relax with some casual arcade games!</div>
-  <div class="game-grid">
-    <GameButton v-for="game in games" :key="game.to" v-bind="game" />
+  <div class="patterned-page">
+    <div class="description">Sit back and relax with some casual arcade games!</div>
+    <div class="game-grid">
+      <GameButton v-for="game in games" :key="game.to" v-bind="game" />
+    </div>
   </div>
 </template>
 

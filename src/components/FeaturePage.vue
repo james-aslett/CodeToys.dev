@@ -22,6 +22,17 @@ defineProps<{
   align-items: center;
   padding: 1rem;
   text-align: center;
+  /* Soft glow behind the content, over a faint tiled pattern of code symbols */
+  background-color: var(--game-blue);
+  background-image:
+    radial-gradient(ellipse 60% 55% at 50% 45%, rgba(66, 150, 220, 0.16), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 50% 40%, rgba(255, 107, 53, 0.06), transparent 70%),
+    var(--code-pattern);
+  /* only the pattern layer shifts as the page scrolls (see usePatternParallax) */
+  background-position:
+    0 0,
+    0 0,
+    0 var(--pattern-offset, 0px);
 }
 
 .feature {
