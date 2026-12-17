@@ -1424,7 +1424,11 @@
           }
           const round = () => {
             const q = qs.value[i.value]
-            opts.value = q.o ? shuffle(q.o) : []
+            // Catch-all answers ("All of the above", "None of these") only make sense last
+            const last = (o) => /^(all|none) of (the above|these)$/i.test(o)
+            opts.value = q.o
+              ? [...shuffle(q.o.filter((o) => !last(o))), ...q.o.filter(last)]
+              : []
             typed.value = ''
             ph.value = 'play'
           }
