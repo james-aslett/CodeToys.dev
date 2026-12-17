@@ -1,20 +1,19 @@
 <template>
-  <div class="home-page">
-    <header class="hero">
-      <img src="@/assets/images/logo.png" alt="CodeToys Logo" class="me" />
-      <p class="intro">
-        Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes coded by
-        my own fair hand. It's early days, but watch this space!
-      </p>
-      <div class="game-grid">
-        <GameButton v-for="game in games" :key="game.to" v-bind="game" />
-      </div>
-    </header>
-  </div>
+  <FeaturePage :image="logo" alt="CodeToys Logo">
+    <p class="intro">
+      Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes coded by
+      my own fair hand. It's early days, but watch this space!
+    </p>
+    <div class="game-grid">
+      <GameButton v-for="game in games" :key="game.to" v-bind="game" />
+    </div>
+  </FeaturePage>
 </template>
 
 <script setup lang="ts">
+import FeaturePage from '@/components/FeaturePage.vue'
 import GameButton from '@/components/GameButton.vue'
+import logo from '@/assets/images/logo.png'
 import ArcadeLoungeButton from '@/assets/images/arcade-lounge-btn.png'
 import LearnWhileUFunButton from '@/assets/images/learn-while-u-fun-btn.png'
 
@@ -33,79 +32,6 @@ const games = [
 </script>
 
 <style scoped>
-.home-page {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 2rem;
-  text-align: center;
-}
-
-.hero {
-  max-width: 800px;
-}
-
-.me {
-  width: 200px;
-  height: auto;
-  margin-bottom: 1.5rem;
-}
-
-.me:hover {
-  animation: subtle-shake 2s linear forwards;
-}
-
-@keyframes subtle-shake {
-
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  10% {
-    transform: translateX(-1px) rotate(-0.35deg);
-  }
-
-  20% {
-    transform: translateX(1px) rotate(0.35deg);
-  }
-
-  30% {
-    transform: translateX(-0.8px) rotate(-0.28deg);
-  }
-
-  40% {
-    transform: translateX(0.8px) rotate(0.28deg);
-  }
-
-  50% {
-    transform: translateX(-0.6px) rotate(-0.21deg);
-  }
-
-  60% {
-    transform: translateX(0.6px) rotate(0.21deg);
-  }
-
-  70% {
-    transform: translateX(-0.4px) rotate(-0.14deg);
-  }
-
-  80% {
-    transform: translateX(0.4px) rotate(0.14deg);
-  }
-
-  90% {
-    transform: translateX(-0.2px) rotate(-0.07deg);
-  }
-}
-
-h1 {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  color: var(--color-heading, #2c3e50);
-}
-
 .intro {
   font-size: 1rem;
   line-height: 1.7;
@@ -134,17 +60,5 @@ h1 {
   justify-content: center;
   gap: 1rem;
   width: 100%;
-}
-
-@media (min-width: 1200px) {
-  .me {
-    width: 320px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .me:hover {
-    animation: none;
-  }
 }
 </style>

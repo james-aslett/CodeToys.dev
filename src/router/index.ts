@@ -3,6 +3,7 @@ import HomePage from '../views/HomeView.vue'
 import ArcadeLounge from '../views/ArcadeLoungeView.vue'
 import LearnWhileUFun from '../views/LearnWhileUFunView.vue'
 import GameFrame from '../components/GameFrame.vue'
+import NotFound from '../views/NotFoundView.vue'
 import { games, gameSrc } from '../data/games'
 
 const router = createRouter({
@@ -22,6 +23,10 @@ const router = createRouter({
       path: '/learn-while-u-fun',
       name: 'learn-while-u-fun',
       component: LearnWhileUFun,
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      component: NotFound,
     },
     ...games.map((game) => ({
       path: `/${game.path}`,
