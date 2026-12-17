@@ -96,10 +96,8 @@ function popBear() {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* padding: 2rem 2rem; */
-  padding-top: 20px;
+  padding-top: 10px;
   background: var(--game-blue);
-  /* height: 64px; */
 }
 
 .image-wrapper {
@@ -109,14 +107,24 @@ function popBear() {
 }
 
 .image {
-  height: 100px;
+  height: 80px;
   transform-origin: bottom center;
 }
 
 .bear-image {
   align-self: flex-end;
   margin-left: 1rem;
-  height: 50px;
+  height: 40px;
+}
+
+@media (min-width: 1200px) {
+  .image {
+    height: 100px;
+  }
+
+  .bear-image {
+    height: 50px;
+  }
 }
 
 .popping {

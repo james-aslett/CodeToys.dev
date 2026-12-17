@@ -16,11 +16,11 @@ defineProps<{
 
 <style scoped>
 .feature-page {
-  min-height: 100vh;
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 2rem;
+  padding: 1rem;
   text-align: center;
 }
 
@@ -29,9 +29,10 @@ defineProps<{
 }
 
 .feature-image {
-  width: 200px;
+  /* shrinks on short screens so more of the page fits */
+  width: min(200px, 20vh);
   height: auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .feature-image:hover {
@@ -82,8 +83,13 @@ defineProps<{
 }
 
 @media (min-width: 1200px) {
+  .feature-page {
+    padding: 1.5rem 2rem;
+  }
+
   .feature-image {
-    width: 320px;
+    width: min(320px, 28vh);
+    margin-bottom: 1rem;
   }
 }
 

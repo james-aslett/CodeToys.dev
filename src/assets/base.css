@@ -92,6 +92,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Header, page and footer stack to fill the screen, so the footer sits at the
+   bottom of the viewport instead of below a full-height page */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* fallback */
+  min-height: 100dvh;
+}
+
+.page-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 @media (min-width: 1200px) {
   :root {
     --header-margin: 10px;

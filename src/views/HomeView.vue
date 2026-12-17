@@ -36,7 +36,7 @@ const games = [
   font-size: 1rem;
   line-height: 1.7;
   color: var(--color-text, #555);
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
 }
 
 .cta-button {
