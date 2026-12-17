@@ -59,7 +59,7 @@ else if(state==='play'){vy=-400;oh()}
 else if(state==='dead'&&performance.now()-deadT>500){state='ready';reset();fit()}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
-function die(){state='dead';deadT=performance.now();thud();if(score>best){best=score;try{localStorage.setItem('yn_best',best)}catch(e){}}}
+function die(){state='dead';parent.postMessage({type:'codetoys:score',score:score},location.origin);deadT=performance.now();thud();if(score>best){best=score;try{localStorage.setItem('yn_best',best)}catch(e){}}}
 function update(dt){
 if(state==='ready'){by=GY/2+Math.sin(performance.now()/260)*8;dist+=60*dt;return}
 if(state==='dead'){vy+=1500*dt;by=Math.min(by+vy*dt,GY-14);return}

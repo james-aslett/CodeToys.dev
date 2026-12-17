@@ -52,7 +52,7 @@ const mk=t=>{const m=M[t].map(r=>r.slice());return{t,m,x:(COLS-m[0].length)>>1,y
 const hit=(m,px,py)=>m.some((row,r)=>row.some((v,c)=>{if(!v)return false;const nx=px+c,ny=py+r;return nx<0||nx>=COLS||ny>=ROWS||(ny>=0&&g[ny][nx])}));
 const spawn=()=>{cur=nxt||mk(take());nxt=mk(take());dropT=0;if(hit(cur.m,cur.x,cur.y))over()};
 const reset=()=>{g=Array.from({length:ROWS},()=>Array(COLS).fill(0));score=lines=0;level=1;bag=[];nxt=null;st='play';sStart();if(mus&&!muted)startM();spawn()};
-const over=()=>{st='over';overAt=Date.now();if(score>best)best=score;save();sOver()};
+const over=()=>{st='over';overAt=Date.now();if(score>best)best=score;save();sOver();parent.postMessage({type:'codetoys:score',score:score},location.origin)};
 const move=d=>{if(st==='play'&&!hit(cur.m,cur.x+d,cur.y)){cur.x+=d;sMove()}};
 const rot=()=>{if(st!=='play')return;const m=cur.m,r=m[0].map((_,i)=>m.map(q=>q[i]).reverse());for(const[k,j]of[[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]])if(!hit(r,cur.x+k,cur.y+j)){cur.m=r;cur.x+=k;cur.y+=j;sRot();return}};
 const step=()=>{if(!hit(cur.m,cur.x,cur.y+1)){cur.y++;return true}lock();return false};

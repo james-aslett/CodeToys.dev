@@ -307,7 +307,7 @@ fb.append(nx);nx.focus();
 const h=$app.querySelector('.hud');if(h)h.replaceWith(hud());
 }
 function end(){
-stop();const b=store.get();const rec=G.score>(b[G.m.id]||0);if(rec){b[G.m.id]=G.score;store.set(b)}
+stop();parent.postMessage({type:'codetoys:score',score:G.score},location.origin);const b=store.get();const rec=G.score>(b[G.m.id]||0);if(rec){b[G.m.id]=G.score;store.set(b)}
 const won=!G.m.boss||G.lives>0;
 $app.replaceChildren(el('h1',null,G.m.boss?(won?'Boss defeated':'Game over'):'Round complete'),
 el('div','big',G.score+' pts'),

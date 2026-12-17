@@ -1466,6 +1466,7 @@
           const next = () => {
             if (i.value >= qs.value.length - 1) {
               ph.value = 'end'
+              parent.postMessage({ type: 'codetoys:score', score: depth.value }, location.origin)
               if (depth.value > best.value) {
                 best.value = depth.value
                 try {

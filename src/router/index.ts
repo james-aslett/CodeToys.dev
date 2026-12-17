@@ -6,6 +6,14 @@ import GameFrame from '../components/GameFrame.vue'
 import NotFound from '../views/NotFoundView.vue'
 import { games, gameSrc } from '../data/games'
 
+const SITE_NAME = 'CodeToys.dev'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    title?: string
+  }
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -18,21 +26,25 @@ const router = createRouter({
       path: '/arcade-lounge',
       name: 'arcade-lounge',
       component: ArcadeLounge,
+      meta: { title: 'Arcade Lounge' },
     },
     {
       path: '/learn-while-u-fun',
       name: 'learn-while-u-fun',
       component: LearnWhileUFun,
+      meta: { title: 'Learn While-U-Fun' },
     },
     {
       path: '/:pathMatch(.*)*',
       component: NotFound,
+      meta: { title: 'Page not found' },
     },
     ...games.map((game) => ({
       path: `/${game.path}`,
       name: game.path,
       component: GameFrame,
-      props: { src: gameSrc(game), title: game.title },
+      props: { src: gameSrc(game), title: game.title, path: game.path },
+      meta: { title: game.title },
     })),
   ],
   scrollBehavior() {
@@ -42,6 +54,10 @@ const router = createRouter({
       behavior: 'auto',
     }
   },
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} | ${SITE_NAME}` : SITE_NAME
 })
 
 export default router

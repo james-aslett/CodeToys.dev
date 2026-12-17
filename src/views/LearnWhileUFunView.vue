@@ -6,10 +6,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import GameButton from '@/components/GameButton.vue'
 import { gameButtons } from '@/data/games'
 
-const games = gameButtons('learn-while-u-fun')
+// computed, so the best scores shown update whenever they change
+const games = computed(() => gameButtons('learn-while-u-fun'))
 </script>
 
 <style scoped>

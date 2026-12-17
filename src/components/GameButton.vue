@@ -1,6 +1,7 @@
 <template>
   <RouterLink :to="to" class="game-link">
     <img :src="image" :alt="alt" class="game-icon" />
+    <span v-if="best" class="best">Best: {{ best.toLocaleString() }}</span>
   </RouterLink>
 </template>
 
@@ -9,6 +10,7 @@ defineProps<{
   to: string
   image: string
   alt: string
+  best?: number
 }>()
 </script>
 
@@ -29,5 +31,13 @@ defineProps<{
 
 .game-icon:hover {
   transform: scale(1.05);
+}
+
+.best {
+  display: block;
+  margin-top: 0.4rem;
+  text-align: center;
+  font-weight: 700;
+  color: #ffd23f;
 }
 </style>

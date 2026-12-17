@@ -4,6 +4,7 @@ import CarrionCampingButton from '@/assets/images/carrion-camping-btn.png'
 import VueDiveButton from '@/assets/images/vue-dive-btn.png'
 import VuetingRangeButton from '@/assets/images/vueting-range-btn.png'
 import YappyNerdButton from '@/assets/images/yappy-nerd-btn.png'
+import { useHighScores } from '@/composables/useHighScores'
 
 export type GameSection = 'arcade-lounge' | 'learn-while-u-fun'
 
@@ -27,8 +28,12 @@ export const games: Game[] = [
 
 export const gameSrc = (game: Game) => `/games/${game.path}/${game.path}-game.html`
 
-/** Props for GameButton, for the games in one section. */
 export const gameButtons = (section: GameSection) =>
   games
     .filter((game) => game.section === section)
-    .map((game) => ({ to: `/${game.path}`, image: game.image, alt: game.title }))
+    .map((game) => ({
+      to: `/${game.path}`,
+      image: game.image,
+      alt: game.title,
+      best: useHighScores().bests.value[game.path],
+    }))

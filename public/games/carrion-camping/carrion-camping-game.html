@@ -65,7 +65,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 function mkDec(y){const r=R();let k=r<.5?0:r<.62?1:r<.72?2:r<.8?3:4,x=rr(0,W);if(k==2)x=R()<.5?rr(0,50):rr(W-50,W);return{x,y,k,a:rr(0,6)}}
 function start(){st='play';t=d=dist=kills=bonus=0;bz=null;tr=[];pCamp=false;lives=3;en=[];bl=[];fx=[];big=null;bigCD=4.5;spT=1;dk=0;inv=1;gate=true;dec=[];for(let i=0,n=Math.round(24*W/360);i<n;i++)dec.push(mkDec(rr(-20,H)));if(AC){nt=AC.currentTime+.1;stp=0}}
 function hurt(f){if((inv>0&&!f)||st!='play')return;lives--;inv=2.2;shake=.5;flash=1;sfx('hurt');burst(px,py,18,'#c22');if(lives<=0)over()}
-function over(){st='over';lock=.8;big=null;const s=score();if(s>best){best=s;try{localStorage.setItem('cc_best',best)}catch(e){}}sfx('over')}
+function over(){st='over';lock=.8;big=null;const s=score();parent.postMessage({type:'codetoys:score',score:s},location.origin);if(s>best){best=s;try{localStorage.setItem('cc_best',best)}catch(e){}}sfx('over')}
 const score=()=>Math.floor(dist)+kills*10+bonus;
 function burst(x,y,n,col){for(let i=0;i<n;i++){const a=rr(0,6.3),v=rr(30,160);fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rr(.3,.7),s:rr(1.5,4),c:R()<.5?col:'#9bbf3a'})}}
 function spawnEn(){const r=R(),bc=Math.min(.12+d*.04,.4),vc=.22;let e;

@@ -70,7 +70,7 @@ function act(){
  else if(state=='run'||state=='destroy'){const n=nextObs();if(state=='run'&&py>=G&&n&&n.duck)pD=true;else jump()}
  else if(state=='dead'&&T-deadT>.5){if(lives<=0){lvl=1;lives=3;wx='sun';TG=target('sun')}startLevel();state='run'}
 }
-function die(){lives--;state='dead';deadT=T;vy=-380;jc=2;rot=0;shake=.3;sfx('hit')}
+function die(){lives--;if(lives<=0)parent.postMessage({type:'codetoys:score',score:score()},location.origin);state='dead';deadT=T;vy=-380;jc=2;rot=0;shake=.3;sfx('hit')}
 function update(dt){
  T+=dt;shake=Math.max(0,shake-dt);
  if(state!='ready'&&score()>best){best=score();try{localStorage.setItem('soleDestroyingBest',best)}catch(e){}}

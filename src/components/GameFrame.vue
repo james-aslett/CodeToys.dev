@@ -1,15 +1,63 @@
 <template>
-  <iframe :src="src" :title="title" class="game-frame" />
+  <div class="game-wrapper">
+    <iframe ref="frame" :src="src" :title="title" class="game-frame" />
+
+    <Transition name="toast">
+      <div v-if="newBest !== null" class="toast" role="status">
+        🏆 New high score! {{ newBest.toLocaleString() }}
+      </div>
+    </Transition>
+  </div>
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { useHighScores } from '@/composables/useHighScores'
+
+const props = defineProps<{
   src: string
   title: string
+  /** The game's path from games.ts, used to file its scores */
+  path: string
 }>()
+
+const frame = useTemplateRef('frame')
+const { recordScore } = useHighScores()
+
+/** The score to show in the banner, or null when it's hidden */
+const newBest = ref<number | null>(null)
+let hideTimer: ReturnType<typeof setTimeout> | undefined
+
+// Games send { type: 'codetoys:score', score } when a game ends.
+function onMessage(event: MessageEvent) {
+  // Only accept messages from this page's own game
+  if (event.source !== frame.value?.contentWindow) return
+  if (event.data?.type !== 'codetoys:score') return
+
+  const score = Number(event.data.score)
+  if (!Number.isFinite(score)) return
+
+  if (recordScore(props.path, score)) {
+    newBest.value = score
+    clearTimeout(hideTimer)
+    hideTimer = setTimeout(() => (newBest.value = null), 4000)
+  }
+}
+
+// Listen while this component is on screen, and tidy up when it leaves,
+// otherwise each visit to a game would add another listener.
+onMounted(() => window.addEventListener('message', onMessage))
+onUnmounted(() => {
+  window.removeEventListener('message', onMessage)
+  clearTimeout(hideTimer)
+})
 </script>
 
 <style scoped>
+.game-wrapper {
+  position: relative;
+}
+
 .game-frame {
   display: block;
   width: 100%;
@@ -23,5 +71,34 @@ defineProps<{
     margin: 0 auto;
     transform-origin: top center;
   }
+}
+
+.toast {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: #ffd23f;
+  color: #07131c;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+  pointer-events: none; /* never block clicks on the game */
+}
+
+/* <Transition name="toast"> adds these classes as the banner appears and disappears */
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, -1rem);
 }
 </style>
