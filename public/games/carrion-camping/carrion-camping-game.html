@@ -22,10 +22,14 @@ let W=360,H=640,S=1,dpr=1,px=180,py=470;
 function fit(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);S=Math.min(r.width/360,r.height/640);W=r.width/S;H=r.height/S}
 addEventListener('resize',fit);fit();
 /* ---------- audio ---------- */
-let AC,mg,sg,lp,nb,nt=0,stp=0,musicOn=true,sfxOn=true;
+let AC,mg,sg,lp,gin,nb,nt=0,stp=0,musicOn=true,sfxOn=true;
 function initAudio(){if(AC){AC.resume();return}
  AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();sg=AC.createGain();lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
  mg.gain.value=musicOn?.5:0;sg.gain.value=sfxOn?.7:0;mg.connect(lp);lp.connect(AC.destination);sg.connect(AC.destination);
+ // Guitar bus: drive -> distortion -> scooped mids -> cab-style lowpass
+ gin=AC.createGain();gin.gain.value=2.5;const ws=AC.createWaveShaper(),cv=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1024-1;cv[i]=51*x/(1+50*Math.abs(x))}ws.curve=cv;ws.oversample='4x';
+ const scoop=AC.createBiquadFilter();scoop.type='peaking';scoop.frequency.value=750;scoop.gain.value=-7;const cab=AC.createBiquadFilter();cab.type='lowpass';cab.frequency.value=4200;const go=AC.createGain();go.gain.value=.2;
+ gin.connect(ws);ws.connect(scoop);scoop.connect(cab);cab.connect(go);go.connect(mg);
  nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=R()*2-1;nt=AC.currentTime+.1}
 function tone(f,t,dur,type,vol,dest,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02)}
 function noise(t,dur,vol,dest,fc){const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=fc;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur)}
@@ -39,13 +43,25 @@ function sfx(n){if(!AC||!sfxOn)return;const t=AC.currentTime;
  else if(n=='hurt'){tone(320,t,.6,'sawtooth',.3,sg,50);noise(t,.4,.3,sg,200)}
  else if(n=='over'){[400,320,250,160].forEach((f,i)=>tone(f,t+i*.22,.3,'sawtooth',.25,sg,f*.6))}
  else if(n=='safe'){tone(520,t,.1,'square',.12,sg);tone(780,t+.1,.15,'square',.12,sg)}else if(n=='boom'){noise(t,.9,.7,sg,60);tone(100,t,.8,'sine',.7,sg,24);tone(220,t,.35,'sawtooth',.25,sg,40)}}
-function sched(){const sd=60/(138+Math.min(d*3,36))/4,f=m=>440*2**((m-69)/12);
- while(nt<AC.currentTime+.15){const i=stp%64,s=i&15,root=[45,45,41,43][i>>4],th=root==45?3:4,lead=dk<.5;
-  if(s%4==0)tone(150,nt,.15,'sine',.7,mg,40);
-  if(s==4||s==12)noise(nt,.13,.45,mg,1500);
-  if(s%2==0)noise(nt,.03,.12,mg,7000);
-  if(s%2==0||s==3||s==11)tone(f(root+((s==6||s==14)?12:0)),nt,sd*1.6,'sawtooth',.16,mg);
-  if(lead)tone(f(root+24+[0,th,7,12,th+12,12,7,th][s%8]),nt,sd*.9,'square',.06,mg);
+// Distorted guitar: detuned saws per note, tight gate so chugs stop dead. pm = palm muted (darker).
+function gtr(ns,t,dur,pm){const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=pm?650:2600;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.004);g.gain.setValueAtTime(pm?.5:.42,t+Math.max(.005,dur-.012));g.gain.linearRampToValueAtTime(0,t+dur);
+ f.connect(g);g.connect(gin);for(const m of ns)for(const dt of [-9,9]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=440*2**((m-69)/12);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+dur+.02)}}
+// Djent loop in 7/8: 14 sixteenths a bar, 4 bars. Riff chars: digit = palm-muted chug (semitones above drop A),
+// o = open power chord, h = dissonant minor-second stab, - = rest.
+const RIFF=['0-000-0-00-o--','0-000-0-00-h--','000-001-00-3-1','0-0-0-00000-h-'],LEAD=[76,83,79,84,81,79,83];
+function sched(){const sd=60/(138+Math.min(d*3,36))/4,f=m=>440*2**((m-69)/12),A=33;
+ while(nt<AC.currentTime+.15){const i=stp%56,bar=(i/14)|0,s=i%14,row=RIFF[bar],ch=row[s];
+  let n=1;while(s+n<14&&row[s+n]=='-')n++;
+  const kick=v=>{tone(160,nt,.11,'sine',v,mg,42);noise(nt,.012,v*.35,mg,4500)};
+  // Kicks lock to the riff in bars 1-2, then a straight double-kick run in bars 3-4
+  if(bar<2?ch!='-':true)kick(bar<2?.7:.5);
+  if(s==8){noise(nt,.18,.5,mg,1100);tone(210,nt,.08,'triangle',.3,mg,130)}   // half-time snare
+  if(s==0&&bar%2==0)noise(nt,.6,.22,mg,2800);else if(s%2==0)noise(nt,.03,.1,mg,7000); // china / hats
+  if(ch>='0'&&ch<='9'){const m=A+ +ch;gtr([m,m+7],nt,sd*.8,true);tone(f(m),nt,sd*.8,'sine',.25,mg)}
+  else if(ch=='o')gtr([A,A+7,A+12],nt,sd*n-.01,false);
+  else if(ch=='h')gtr([A+12,A+13,A+19],nt,sd*n-.01,false);
+  if(dk<.5&&s%2==0)tone(f(LEAD[s/2]+(bar==2?1:0)),nt,sd*3,'triangle',.05,mg); // ambient lead on the 7 eighths
   nt+=sd;stp++}}
 function setTog(){$('bm').classList.toggle('off',!musicOn);$('bs').classList.toggle('off',!sfxOn)}
 $('bm').onclick=function(){initAudio();musicOn=!musicOn;mg.gain.value=musicOn?.5:0;setTog();this.blur()};
