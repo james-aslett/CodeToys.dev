@@ -86,6 +86,8 @@ html{scroll-padding-top:calc(210px*var(--s,1) + 8px)}
 .tgt{position:absolute;right:36px;bottom:56px}
 .tin{transform-origin:50% 100%;animation:sway 2.4s steps(6) infinite;transition:transform .2s steps(4)}
 .tin.hit{animation:none;transform:rotate(-80deg) translateY(10px)}
+.tin.mon.hit{transform:none;animation:ouch .08s steps(1) 8}
+@keyframes ouch{50%{transform:translateX(4px);filter:brightness(3) saturate(0)}}
 .bul{position:absolute;left:66px;top:126px;width:10px;height:4px;background:#ffe14d;box-shadow:0 0 0 1px #111;display:none}
 .flash{position:absolute;left:62px;top:121px;width:14px;height:14px;background:#fff7a8;box-shadow:0 0 0 3px #ffb300;display:none}
 .spark{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;background:#fff;box-shadow:8px 0 #fff,-8px 0 #fff,0 8px #ffe14d,0 -8px #ffe14d,6px 6px #f43f5e,-6px -6px #f43f5e,6px -6px #f43f5e,-6px 6px #f43f5e}
@@ -104,12 +106,14 @@ const $app=document.getElementById('app');
 const PX=(rows,pal,sc)=>{let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(pal[c])r+='<rect x="'+x*sc+'" y="'+y*sc+'" width="'+sc+'" height="'+sc+'" fill="'+pal[c]+'"/>'}));return '<svg width="'+rows[0].length*sc+'" height="'+rows.length*sc+'" shape-rendering="crispEdges">'+r+'</svg>'};
 const GUY=PX(["....hhhh....","...hhhhhh...","..hhhhhhhh..","...ffffff...","...ffefef...","....ffff....","..bbbbbggg..","..bbbbbbg...","..bbbbbb....","...pppppp...","...pp..pp...","...pp..pp...","..sss..sss.."],{h:'#8a4b1f',f:'#f2b880',e:'#111',b:'#e04646',g:'#c9ccd1',p:'#2b3a67',s:'#1a1a1a'},4);
 const TGT='<svg width="48" height="56" viewBox="0 0 48 56" shape-rendering="crispEdges"><rect x="22" y="44" width="4" height="12" fill="#7a4b2a"/><rect x="14" y="52" width="20" height="4" fill="#7a4b2a"/><circle cx="24" cy="24" r="22" fill="#e11d48" stroke="#111" stroke-width="2"/><circle cx="24" cy="24" r="15" fill="#fff"/><circle cx="24" cy="24" r="9" fill="#e11d48"/><circle cx="24" cy="24" r="3.5" fill="#ffe14d"/></svg>';
+const MON=PX(["..h......h..","..hh....hh..","...gggggg...","..gggggggg..",".gweggggewg.",".gwwggggwwg.",".gggggggggg.",".gmtmtmtmtg.",".gmmmmmmmmg.","..gggggggg..",".cggbbbbggc.","c.gbbbbbbg.c","..gg....gg..",".ccc....ccc."],{h:'#f5e6c8',g:'#6d28d9',w:'#fff',e:'#111',m:'#3b0a0a',t:'#fff',b:'#a78bfa',c:'#f5e6c8'},4);
 const sea=document.getElementById('sea');
 // Scale the scene to fill wide screens, but never past ~40% of the height (short screens shrink it instead). Quarter steps when growing keep the pixel art even.
 const fitScene=()=>{let s=Math.min(Math.max(1,document.documentElement.clientWidth/560),innerHeight*.4/210,1.75);if(s>=1)s=Math.floor(s*4)/4;document.documentElement.style.setProperty('--s',Math.max(.5,s).toFixed(3))};
 addEventListener('resize',fitScene);fitScene();
 sea.innerHTML='<div class="sun"></div><div class="stars"></div><div class="hills"></div><div class="ground"></div><div class="guy">'+GUY+'</div><div class="tgt"><div class="tin">'+TGT+'</div></div><div class="flash"></div><div class="bul"></div><div class="depth">SCORE 00000</div><button class="mute mus" aria-label="Toggle music">🎵</button><button class="mute" aria-label="Toggle sound">🔊</button>';
 const q$=s=>sea.querySelector(s);
+const setTgt=boss=>{const t=q$('.tin');t.classList.toggle('mon',!!boss);t.innerHTML=boss?MON:TGT};
 const setScore=n=>{q$('.depth').textContent='SCORE '+String(n).padStart(5,'0')};
 let ac,muted=false,musOn=true,mt=null,mg=null,nt=0,ms=0;
 const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
@@ -119,6 +123,8 @@ const nz=(t,d,v,dst)=>{const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),a
 const sfx=k=>{if(muted)return;try{AC();const t=ac.currentTime;
 if(k==='shoot'){nz(t,.12,.25);tn(900,t,.14,'square',.12,120)}
 else if(k==='hit')[659,880,1175,1568].forEach((f,i)=>tn(f,t+i*.06,.09,'square',.09));
+// Game Boy-style boss damage: stuttering square-wave pitch drops, then a low thud
+else if(k==='boss'){for(let i=0;i<6;i++)tn(1400-i*150,t+i*.055,.05,'square',.1,300-i*30);tn(160,t+.33,.25,'square',.1,55);nz(t+.33,.18,.12)}
 else{tn(300,t,.35,'square',.08,70);tn(180,t+.05,.3,'sawtooth',.05,60);nz(t+.02,.2,.06)}}catch(_){}};
 const CHR=[0,-4,3,-2],MEL='12,x,15,x,19,x,15,x,12,x,x,x,15,17,19,x,17,x,15,x,12,x,15,x,17,x,x,x,19,x,17,15,19,x,22,x,24,x,22,x,19,x,x,x,17,x,19,22,22,x,19,x,17,x,15,x,12,x,15,x,19,x,x,x'.split(',').map(v=>v==='x'?null:+v);
 const sched=()=>{if(!musOn||muted||!ac||!mg)return;while(nt<ac.currentTime+.4){const st=ms&15,r=CHR[(ms>>4)&3],t=nt,m=MEL[ms%64];
@@ -141,7 +147,7 @@ sfx('shoot');fl.style.display='block';setTimeout(()=>fl.style.display='none',70)
 g.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}],{duration:140,easing:'steps(3)'});
 b.style.display='block';
 b.animate([{transform:'translate(0,0)'},{transform:'translate('+(ok?x1-x0:W-x0+20)+'px,'+(ok?0:-70)+'px)'}],{duration:ok?300:520,easing:'linear'}).onfinish=()=>{b.style.display='none'};
-setTimeout(()=>{if(ok){tin.classList.add('hit');sfx('hit');spark(t.offsetLeft+24,122);pop('HIT!',t.offsetLeft-2,72,'#7cff8a')}else{sfx('miss');pop('MISS',t.offsetLeft-2,72,'#ff6b6b')}
+setTimeout(()=>{if(ok){tin.classList.add('hit');sfx(G&&G.m.boss?'boss':'hit');spark(t.offsetLeft+24,122);pop('HIT!',t.offsetLeft-2,72,'#7cff8a')}else{sfx('miss');pop('MISS',t.offsetLeft-2,72,'#ff6b6b')}
 setTimeout(()=>tin.classList.remove('hit'),ok?900:500)},300);
 }
 
@@ -290,20 +296,20 @@ const MODES=[
 {id:'pred',name:'Predict the output',desc:'What logs? What renders?'},
 {id:'order',name:'Order the flow',desc:'Tap steps in the order they fire'},
 {id:'tool',name:'Ref, reactive, computed or watch?',desc:'Pick the right tool, build a streak'},
-{id:'boss',name:'Boss battle',desc:'Mixed questions, 3 lives, 20 seconds each',boss:1}
+{id:'boss',name:'Boss battle',desc:'Mixed questions, 3 lives, 60 seconds each',boss:1}
 ];
 let G=null,timer=null;
 const stop=()=>{clearInterval(timer);timer=null};
 
 function menu(){
-stop();G=null;setScore(0);$app.replaceChildren();scrollTo(0,0);
+stop();G=null;setScore(0);setTgt(0);$app.replaceChildren();scrollTo(0,0);
 const b=store.get();
 $app.append(el('h1',null,'Vueting Range'),el('p','sub','Short rounds. Streaks multiply your points. Pick a game.'));
 const w=el('div','modes');
 MODES.forEach(m=>{const bt=el('button','mode'+(m.boss?' boss':''));const l=el('div');l.append(el('b',null,m.name),el('span',null,m.desc));bt.append(l,el('em',null,b[m.id]?'Best '+b[m.id]:'New'));bt.onclick=()=>start(m);w.append(bt)});
 $app.append(w);
 }
-function start(m){G={m,qs:POOLS[m.id](),i:0,score:0,streak:0,lives:3,locked:false,left:20,ok:0};setScore(0);ask()}
+function start(m){G={m,qs:POOLS[m.id](),i:0,score:0,streak:0,lives:3,locked:false,left:60,ok:0};setScore(0);setTgt(m.boss);ask()}
 function hud(){
 const h=el('div','hud');const l=el('div');l.append(el('span','pill',G.m.name));
 const r=el('div','row');
@@ -316,8 +322,8 @@ function ask(){
 stop();G.locked=false;const q=G.qs[G.i];$app.replaceChildren();scrollTo(0,0);
 const back=el('button','back','‹ Menu');back.onclick=menu;
 $app.append(back,hud());
-if(G.m.boss){const bar=el('div','bar');const f=el('i');f.style.width='100%';bar.append(f);$app.append(bar);G.left=20;
-void f.offsetWidth;f.style.transition='width 20s linear';f.style.width='0%';
+if(G.m.boss){const bar=el('div','bar');const f=el('i');f.style.width='100%';bar.append(f);$app.append(bar);G.left=60;
+void f.offsetWidth;f.style.transition='width 60s linear';f.style.width='0%';
 f.addEventListener('transitionend',()=>done(false,'Time’s up. '+(q.why||'')));
 timer=setInterval(()=>{G.left--;if(G.left<-1)done(false,'Time’s up. '+(q.why||''))},1000)}
 G.fb=el('div');
@@ -352,7 +358,7 @@ $app.append(rs);
 function done(ok,why){
 if(G.locked)return;G.locked=true;stop();
 let gain=0;
-if(ok){gain=Math.round(100*(1+Math.min(G.streak,5)*.2))+(G.m.boss?Math.max(0,G.left)*3:0);G.score+=gain;G.streak++;G.ok++}
+if(ok){gain=Math.round(100*(1+Math.min(G.streak,5)*.2))+(G.m.boss?Math.max(0,G.left):0);G.score+=gain;G.streak++;G.ok++}
 else{G.streak=0;if(G.m.boss)G.lives--}setScore(G.score);shoot(ok);
 const fb=G.fb;fb.className='fb '+(ok?'good':'bad');fb.replaceChildren(el('b',null,ok?'Correct +'+gain:'Not quite'),el('p',null,why));
 const last=G.i>=G.qs.length-1||(G.m.boss&&G.lives<=0);
