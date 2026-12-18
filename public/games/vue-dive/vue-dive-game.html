@@ -60,9 +60,26 @@
           'Segoe UI',
           sans-serif;
       }
+      /* --s is set by fitScene(): the scene is drawn at 560x210 and scaled up to fill wider screens */
+      html {
+        /* keep focused elements clear of the pinned scene */
+        scroll-padding-top: calc(210px * var(--s, 1) + 8px);
+      }
       #app {
-        max-width: 560px;
+        max-width: calc(560px * max(1, var(--s, 1)));
         margin: 0 auto;
+      }
+      .seawrap {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        height: calc(210px * var(--s, 1));
+        background: var(--bg); /* hides scrolling content behind the rounded corners */
+      }
+      .seawrap .sea {
+        width: calc(100% / var(--s, 1));
+        transform: scale(var(--s, 1));
+        transform-origin: 0 0;
       }
       .sea {
         position: relative;
@@ -1431,6 +1448,7 @@
               : []
             typed.value = ''
             ph.value = 'play'
+            scrollTo(0, 0) // the new question starts at the top
           }
           const start = (m) => {
             mode.value = m
@@ -1764,11 +1782,23 @@
                 ),
               )
             }
-            return e('div', null, scene, body)
+            return e('div', null, e('div', { class: 'seawrap' }, scene), body)
           }
         },
       }
       createApp(App).mount('#app')
+
+      // Scale the scene to fill wide screens, but never past ~40% of the height,
+      // so the questions keep room: short screens shrink it instead.
+      // Quarter steps when growing keep the art crisp.
+      const fitScene = () => {
+        const w = document.documentElement.clientWidth
+        let s = Math.min(Math.max(1, w / 560), (innerHeight * 0.4) / 210, 1.75)
+        if (s >= 1) s = Math.floor(s * 4) / 4
+        document.documentElement.style.setProperty('--s', Math.max(0.5, s).toFixed(3))
+      }
+      addEventListener('resize', fitScene)
+      fitScene()
     </script>
   </body>
 </html>

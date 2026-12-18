@@ -11,7 +11,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#07131c;--card:#0f2230;--text:#e4f1f7;--mut:#8fa9b8;--line:#1f3a4b;--acc:#38bdf8;--accfg:#04121b;--gold:#ffb62e;--good:#5fd69b;--goodbg:#12392b;--bad:#ff8a5c;--badbg:#3d2318;--code:#0a1822}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:560px;margin:0 auto;padding:16px}
+main{max-width:calc(560px*max(1,var(--s,1)));margin:0 auto;padding:16px}
 h1{font:800 2rem/1.1 "Trebuchet MS",system-ui,sans-serif;margin:8px 0 4px;letter-spacing:-.02em}
 .sub{color:var(--mut);margin:0 0 18px}
 .modes{display:grid;gap:10px}
@@ -70,7 +70,10 @@ button.ln:hover,button.ln:focus-visible{background:var(--line);outline:none}
 @keyframes glow{50%{opacity:.35}}
 .fish svg{transform:scaleX(-1)}
 .lamp{position:absolute;left:calc(50% + 40px);top:62px;width:230px;height:110px;background:radial-gradient(ellipse at 10% 45%,rgba(255,236,150,.5),transparent 68%);pointer-events:none}
-.seawrap{max-width:560px;margin:0 auto}
+/* --s is set by fitScene(): the scene is drawn at 560x210 and scaled up to fill wider screens */
+html{scroll-padding-top:calc(210px*var(--s,1) + 8px)}
+.seawrap{position:sticky;top:0;z-index:5;max-width:calc(560px*max(1,var(--s,1)));height:calc(210px*var(--s,1));margin:0 auto;background:var(--bg)}
+.seawrap .sea{width:calc(100%/var(--s,1));transform:scale(var(--s,1));transform-origin:0 0}
 .sea::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.seawrap *{animation:none!important}}
 .sea{background:linear-gradient(#1b1f4b 0 22%,#2f2a72 22% 44%,#7a3f93 44% 62%,#e0607e 62% 78%,#ffb36b 78%)}
@@ -102,6 +105,9 @@ const PX=(rows,pal,sc)=>{let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>
 const GUY=PX(["....hhhh....","...hhhhhh...","..hhhhhhhh..","...ffffff...","...ffefef...","....ffff....","..bbbbbggg..","..bbbbbbg...","..bbbbbb....","...pppppp...","...pp..pp...","...pp..pp...","..sss..sss.."],{h:'#8a4b1f',f:'#f2b880',e:'#111',b:'#e04646',g:'#c9ccd1',p:'#2b3a67',s:'#1a1a1a'},4);
 const TGT='<svg width="48" height="56" viewBox="0 0 48 56" shape-rendering="crispEdges"><rect x="22" y="44" width="4" height="12" fill="#7a4b2a"/><rect x="14" y="52" width="20" height="4" fill="#7a4b2a"/><circle cx="24" cy="24" r="22" fill="#e11d48" stroke="#111" stroke-width="2"/><circle cx="24" cy="24" r="15" fill="#fff"/><circle cx="24" cy="24" r="9" fill="#e11d48"/><circle cx="24" cy="24" r="3.5" fill="#ffe14d"/></svg>';
 const sea=document.getElementById('sea');
+// Scale the scene to fill wide screens, but never past ~40% of the height (short screens shrink it instead). Quarter steps when growing keep the pixel art even.
+const fitScene=()=>{let s=Math.min(Math.max(1,document.documentElement.clientWidth/560),innerHeight*.4/210,1.75);if(s>=1)s=Math.floor(s*4)/4;document.documentElement.style.setProperty('--s',Math.max(.5,s).toFixed(3))};
+addEventListener('resize',fitScene);fitScene();
 sea.innerHTML='<div class="sun"></div><div class="stars"></div><div class="hills"></div><div class="ground"></div><div class="guy">'+GUY+'</div><div class="tgt"><div class="tin">'+TGT+'</div></div><div class="flash"></div><div class="bul"></div><div class="depth">SCORE 00000</div><button class="mute mus" aria-label="Toggle music">🎵</button><button class="mute" aria-label="Toggle sound">🔊</button>';
 const q$=s=>sea.querySelector(s);
 const setScore=n=>{q$('.depth').textContent='SCORE '+String(n).padStart(5,'0')};
@@ -242,7 +248,7 @@ let G=null,timer=null;
 const stop=()=>{clearInterval(timer);timer=null};
 
 function menu(){
-stop();G=null;setScore(0);$app.replaceChildren();
+stop();G=null;setScore(0);$app.replaceChildren();scrollTo(0,0);
 const b=store.get();
 $app.append(el('h1',null,'Vueting Range'),el('p','sub','Short rounds. Streaks multiply your points. Pick a game.'));
 const w=el('div','modes');
@@ -259,7 +265,7 @@ r.append(el('span','pill sc',G.score+' pts'));
 h.append(l,r);return h;
 }
 function ask(){
-stop();G.locked=false;const q=G.qs[G.i];$app.replaceChildren();
+stop();G.locked=false;const q=G.qs[G.i];$app.replaceChildren();scrollTo(0,0);
 const back=el('button','back','‹ Menu');back.onclick=menu;
 $app.append(back,hud());
 if(G.m.boss){const bar=el('div','bar');const f=el('i');f.style.width='100%';bar.append(f);$app.append(bar);G.left=20;
@@ -308,7 +314,7 @@ const h=$app.querySelector('.hud');if(h)h.replaceWith(hud());
 }
 function end(){
 stop();parent.postMessage({type:'codetoys:score',score:G.score},location.origin);const b=store.get();const rec=G.score>(b[G.m.id]||0);if(rec){b[G.m.id]=G.score;store.set(b)}
-const won=!G.m.boss||G.lives>0;
+const won=!G.m.boss||G.lives>0;scrollTo(0,0);
 $app.replaceChildren(el('h1',null,G.m.boss?(won?'Boss defeated':'Game over'):'Round complete'),
 el('div','big',G.score+' pts'),
 el('p','sub',G.ok+' of '+(G.i+1)+' correct'+(rec?'. New best!':'.')));
