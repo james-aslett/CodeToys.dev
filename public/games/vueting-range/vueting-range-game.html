@@ -194,17 +194,17 @@ BUG.push(
 {code:[`const store = useCounterStore()`,`const { count } = store`,`// template shows {{ count }}`],a:1,why:`Destructuring a store loses reactivity. Use storeToRefs(store).`}
 );
 PRED.push(
-{code:"const o = reactive({ a: 1 })\nconst { a } = o\no.a = 2\nconsole.log(a)",q:"What is logged?",o:["1","2","undefined","NaN"],a:0,why:"Destructuring copies the primitive, so later changes aren't seen."},
-{code:"const n = ref(1)\nconst d = computed(() => n.value * 2)\nn.value = 4\nconsole.log(d.value)",q:"What is logged?",o:["8","2","4","undefined"],a:0,why:"Computed re-evaluates after its dependency changes."},
-{code:"const l = ref([])\nlet hits = 0\nwatch(l, () => hits++)\nl.value.push(1)\nawait nextTick()\nconsole.log(hits)",q:"What is logged?",o:["0","1","2","3"],a:0,why:"A shallow watch on a ref doesn't see in-place pushes without deep: true."},
+{code:"const o = reactive({ a: 1 })\nconst { a } = o\no.a = 2\nconsole.log(a)",q:"What is logged?",o:["2","1","undefined","NaN"],a:1,why:"Destructuring copies the primitive, so later changes aren't seen."},
+{code:"const n = ref(1)\nconst d = computed(() => n.value * 2)\nn.value = 4\nconsole.log(d.value)",q:"What is logged?",o:["2","4","8","undefined"],a:2,why:"Computed re-evaluates after its dependency changes."},
+{code:"const l = ref([])\nlet hits = 0\nwatch(l, () => hits++)\nl.value.push(1)\nawait nextTick()\nconsole.log(hits)",q:"What is logged?",o:["1","2","3","0"],a:3,why:"A shallow watch on a ref doesn't see in-place pushes without deep: true."},
 {code:"function useCounter() {\n  const c = ref(0)\n  return { c }\n}\nconst a = useCounter()\nconst b = useCounter()\na.c.value++\nconsole.log(b.c.value)",q:"What is logged?",o:["0","1","undefined","NaN"],a:0,why:"Each call creates its own ref, so b is unaffected."},
-{code:"const c = ref(0)\nfunction useCounter() {\n  return { c }\n}\nconst a = useCounter()\nconst b = useCounter()\na.c.value++\nconsole.log(b.c.value)",q:"What is logged?",o:["1","0","undefined","NaN"],a:0,why:"The ref lives outside the function, so every call shares it."},
-{code:"const s = reactive({ n: 1 })\nconst r = toRef(s, 'n')\nr.value = 9\nconsole.log(s.n)",q:"What is logged?",o:["9","1","undefined","NaN"],a:0,why:"toRef stays linked to the source property."},
-{code:"const a = ref([1, 2])\nconst b = a.value\nb.push(3)\nconsole.log(a.value.length)",q:"What is logged?",o:["3","2","undefined","1"],a:0,why:"a.value is a reactive proxy of the same array, so b shares it."},
+{code:"const c = ref(0)\nfunction useCounter() {\n  return { c }\n}\nconst a = useCounter()\nconst b = useCounter()\na.c.value++\nconsole.log(b.c.value)",q:"What is logged?",o:["0","undefined","1","NaN"],a:2,why:"The ref lives outside the function, so every call shares it."},
+{code:"const s = reactive({ n: 1 })\nconst r = toRef(s, 'n')\nr.value = 9\nconsole.log(s.n)",q:"What is logged?",o:["1","undefined","NaN","9"],a:3,why:"toRef stays linked to the source property."},
+{code:"const a = ref([1, 2])\nconst b = a.value\nb.push(3)\nconsole.log(a.value.length)",q:"What is logged?",o:["2","3","undefined","1"],a:1,why:"a.value is a reactive proxy of the same array, so b shares it."},
 {code:"// Parent renders Child. Both do:\nonBeforeUnmount(() => console.log(name))",q:"Which logs first when Parent unmounts?",o:["Parent","Child","Both at once","Neither"],a:0,why:"Unmounting starts at the parent, then walks down to the children."},
-{code:"const x = ref(0)\nwatchEffect(() => console.log(x.value))\nx.value++\nx.value++",q:"After the next tick, how many times has it logged?",o:["2","1","3","4"],a:0,why:"One initial run, then one batched run for both increments."},
-{code:"<p v-if=\"false\">A</p>\n<p v-else-if=\"true\">B</p>\n<p v-else>C</p>",q:"What renders?",o:["B","A","C","A and B"],a:0,why:"The first truthy branch wins."},
-{code:"const n = ref(0)\nconst isEven = computed(() => n.value % 2 === 0)\nn.value = 3\nconsole.log(isEven.value)",q:"What is logged?",o:["false","true","3","undefined"],a:0,why:"3 is odd, so the computed re-evaluates to false."}
+{code:"const x = ref(0)\nwatchEffect(() => console.log(x.value))\nx.value++\nx.value++",q:"After the next tick, how many times has it logged?",o:["1","3","4","2"],a:3,why:"One initial run, then one batched run for both increments."},
+{code:"<p v-if=\"false\">A</p>\n<p v-else-if=\"true\">B</p>\n<p v-else>C</p>",q:"What renders?",o:["A","B","C","A and B"],a:1,why:"The first truthy branch wins."},
+{code:"const n = ref(0)\nconst isEven = computed(() => n.value % 2 === 0)\nn.value = 3\nconsole.log(isEven.value)",q:"What is logged?",o:["true","3","false","undefined"],a:2,why:"3 is odd, so the computed re-evaluates to false."}
 );
 ORDER.push(
 {q:"Order the steps to use Pinia",items:["Create it with createPinia()","Install it with app.use(pinia)","Define a store with defineStore()","Call useStore() in a component"],why:"Create, install, define, then use."},
@@ -229,6 +229,54 @@ TOOL.push(
 );
 
 
+BUG.push(
+{"code":["const raw = { count: 0 }","const state = reactive(raw)","function inc() {","  raw.count++","}"],"a":3,"why":"Only the proxy is reactive. Changing the raw object triggers nothing, so use state.count++."},
+{"code":["<div","  class=\"scroller\"","  @wheel.passive.prevent=\"onWheel\"",">","<\/div>"],"a":2,"why":".passive promises the browser you won't call preventDefault, so pairing it with .prevent is ignored and triggers a warning."},
+{"code":["export default {","  install(app, options) {","    app.globalProperties.$translate = (k) => options[k]","  }","}"],"a":2,"why":"Global properties live on app.config.globalProperties, not app.globalProperties."},
+{"code":["function removeMovie(id) {","  movies.value.filter((m) => m.id !== id)","}"],"a":1,"why":"filter returns a new array and does not change the original. Assign it back to movies.value."},
+{"code":["return () => h(Card, {","  default: () => 'Body',","  footer: () => 'Foot'","})"],"a":0,"why":"Slots go in the third argument. Without null as the second, the slot object is treated as props."},
+{"code":["setup() {","  const count = ref(0)","  return h('div', count.value)","}"],"a":2,"why":"setup runs once, so it must return a render function: return () => h('div', count.value)."},
+{"code":["getters: {","  double: (state) => state.count * 2,","  plusOne: () => this.double + 1","}"],"a":2,"why":"An arrow function has no store this. Use a regular function, plusOne() { return this.double + 1 }."},
+{"code":["test('creates a todo', () => {","  const w = mount(TodoApp)","  await w.get('input').setValue('New')","  await w.get('form').trigger('submit')","  expect(w.findAll('li')).toHaveLength(2)","})"],"a":0,"why":"The test uses await, so its callback must be marked async: test('creates a todo', async () => {."},
+{"code":["const bio = await fetchUserBio()","createApp({","  template: '<div>' + bio + '<\/div>'","}).mount('#app')"],"a":2,"why":"Never build a template from user content. Templates compile to JavaScript, so this allows code execution. Render bio as data instead."},
+{"code":["const rows = shallowRef([])","function addRow(row) {","  rows.value.push(row)","}"],"a":2,"why":"shallowRef only tracks replacing .value, so push does not update. Use rows.value = [...rows.value, row]."}
+);
+PRED.push(
+{"code":"const count = ref(0)\nconst state = reactive({ count })\nstate.count = ref(5)\nstate.count++\nconsole.log(count.value)","q":"What is logged?","o":["6","0","5","1"],"a":1,"why":"Assigning a new ref replaces the old one, so state.count is now linked to the new ref and count stays 0."},
+{"code":"const raw = {}\nconst proxy = reactive(raw)\nconsole.log(proxy === raw, reactive(proxy) === proxy)","q":"What is logged?","o":["true true","false false","true false","false true"],"a":3,"why":"The proxy is a different object from raw, but calling reactive() on a proxy returns that same proxy."},
+{"code":"const isActive = ref(true)\nconst hasError = ref(false)\n<!-- template -->\n<div class=\"static\"\n  :class=\"{ active: isActive, 'text-danger': hasError }\"><\/div>","q":"What class attribute renders?","o":["active","static text-danger","static active","static active text-danger"],"a":2,"why":"The plain class is kept and only keys with truthy values are added, so text-danger is left out."},
+{"code":"const books = reactive([ref('Vue')])\nconst state = reactive({ title: ref('Vue') })\nconsole.log(typeof books[0], typeof state.title)","q":"What is logged?","o":["object string","string string","object object","string object"],"a":0,"why":"Refs are unwrapped as reactive object properties, but not as elements of a reactive array."},
+{"code":"const obj = reactive({ count: 0 })\nwatch(obj, (n, o) => console.log(n === o))\nobj.count++\nawait nextTick()","q":"What is logged?","o":["true","false","Nothing is logged","undefined"],"a":0,"why":"Watching a reactive object is deep, and both arguments point to the same object."},
+{"code":"const n = ref(0)\nwatch(n, (v) => console.log(v), { flush: 'sync' })\nn.value = 1\nn.value = 2","q":"What is logged?","o":["2","Nothing","0, 1, 2","1 then 2"],"a":3,"why":"Sync watchers are not batched, so the callback runs on each change. There is no immediate run for 0."},
+{"code":"const html = '<p>Hi<\/p>'\n// template: <div>{{ html }}<\/div>","q":"What does the user see in the div?","o":["Hi in a paragraph","The text <p>Hi<\/p>","Nothing","An error"],"a":1,"why":"Mustaches insert plain text, so the HTML is escaped. Use v-html to render HTML."},
+{"code":"const state = reactive({ user: { name: 'Ann' } })\nlet hits = 0\nwatch(() => state.user, () => hits++)\nstate.user.name = 'Bo'\nawait nextTick()\nstate.user = { name: 'Cy' }\nawait nextTick()\nconsole.log(hits)","q":"What is logged?","o":["0","2","1","3"],"a":2,"why":"A getter that returns an object only fires when a different object is returned. The nested change is ignored."},
+{"code":"const f = () => 5\nconsole.log(toValue(f), typeof unref(f))","q":"What is logged?","o":["5 number","function function","5 function","undefined number"],"a":2,"why":"toValue calls getters, but unref only unwraps refs, so it returns the function."},
+{"code":"// Parent\n<UserName v-model:title.uppercase=\"t\" />\n// UserName\nconst [title, mods] = defineModel('title')\nconsole.log(mods)","q":"What is logged?","o":["['uppercase']","undefined","'uppercase'","{ uppercase: true }"],"a":3,"why":"Destructuring defineModel() gives the ref and an object of the modifiers used."},
+{"code":"// setup store: count = ref(0), doubleCount = computed(() => count.value * 2), increment() adds 1 to count\nconst store = useCounterStore()\nconst { doubleCount } = store\nstore.increment()\nconsole.log(doubleCount, store.doubleCount)","q":"What is logged?","o":["2 2","0 2","0 0","2 0"],"a":1,"why":"Destructuring the store copies the current value. Reading store.doubleCount stays reactive."},
+{"code":"const count = ref(0)\nconst isEven = computed(() => count.value % 2 === 0)\nwatchEffect(() => console.log(isEven.value))\ncount.value = 2\nawait nextTick()\ncount.value = 4\nawait nextTick()","q":"How many times is a value logged?","o":["3","2","1","0"],"a":2,"why":"watchEffect logs true once. In Vue 3.4+ the computed only triggers effects when its value changes, and it stays true."},
+{"code":"// App > Parent > Child. Child throws while rendering.\n// Parent:\nonErrorCaptured(() => { console.log('P'); return false })\n// App:\nonErrorCaptured(() => console.log('A'))\n// main.js:\napp.config.errorHandler = () => console.log('H')","q":"What is logged?","o":["P, A, H","P","A, P, H","P, H"],"a":1,"why":"Parent's hook runs first and returns false, which stops the error reaching App's hook and errorHandler."},
+{"code":"const n = ref(1)\nconst obj = computed((old) => {\n  const next = { odd: n.value % 2 === 1 }\n  if (old && old.odd === next.odd) return old\n  return next\n})\nconst first = obj.value\nn.value = 3\nconsole.log(obj.value === first)","q":"What is logged?","o":["false","undefined","It throws","true"],"a":3,"why":"3 is still odd, so the getter returns its previous object and the identity is unchanged."}
+);
+ORDER.push(
+{"q":"Order the commands to start a new Vue project","items":["npm create vue@latest","npm install","npm run dev"],"why":"Scaffold the project, install its dependencies, then start the dev server."},
+{"q":"Order what happens when an element enters a Transition","items":["v-enter-from and v-enter-active are added","The element is inserted","One frame later, v-enter-from is swapped for v-enter-to","The transition ends and v-enter-active and v-enter-to are removed"],"why":"Start classes go on before insertion, the end state follows one frame later, and all classes are removed when it finishes."},
+{"q":"Order Vue's render pipeline","items":["Template is compiled to a render function","Renderer runs it and creates real DOM","A tracked dependency changes","New vnode tree is diffed and the DOM patched"],"why":"Compile, then mount as a reactive effect, then patch when a dependency changes."},
+{"q":"Child throws and no hook returns false. Order who receives the error","items":["Parent onErrorCaptured","Grandparent onErrorCaptured","app.config.errorHandler"],"why":"errorCaptured hooks run bottom to top like bubbling, then the error still reaches the global handler."}
+);
+TOOL.push(
+{"q":"A class object built from isActive and an error value","a":"computed","why":"The classes are derived from other state, so a computed returning the object is the natural fit."},
+{"q":"The selected tab's name, reassigned on each click","a":"ref","why":"A primitive that gets replaced belongs in a ref."},
+{"q":"Log both values whenever x or y changes","a":"watch","why":"Running a side effect on change is a watcher's job, and watch accepts an array of sources."},
+{"q":"Find the movie in a list that matches the id prop","a":"computed","why":"It is derived from the list and the prop, with no side effects."},
+{"q":"Hold a template ref to an input you want to focus","a":"ref","why":"A template ref is a ref whose name matches the ref attribute."},
+{"q":"Send the settings object to the server whenever any nested field changes","a":"watch","why":"Saving is a side effect, and watching a reactive object is deep."},
+{"q":"A shared store object with count and an increment method, imported by many components","a":"reactive","why":"A single stable object with methods suits reactive."},
+{"q":"doubleCount in a Pinia setup store, derived from count","a":"computed","why":"computed()s in a setup store become cached getters."},
+{"q":"The user's name held as state in a Pinia setup store","a":"ref","why":"ref()s in a setup store become state properties."},
+{"q":"Hold a value loaded from localStorage so the page re-renders as the user edits it","a":"ref","why":"localStorage is not reactive, so keep the value in a ref and write it back to storage when it changes."},
+{"q":"A form's local copy must refresh when the parent's v-model object changes","a":"watch","why":"Copying the new prop value into local state is a reaction to change, so watch the prop."},
+{"q":"A tab panel's isActive flag from the injected activeTab and its own title","a":"computed","why":"It is derived from other reactive values with no side effects."}
+);
 const mq=(x,why)=>x;
 const POOLS={
 bug:()=>shuffle(BUG).slice(0,6).map(x=>({t:'bug',...x})),
