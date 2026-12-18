@@ -69,7 +69,10 @@
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100vh; /* fallback */
+  /* the visible height: on phones 100vh is the height with the toolbar hidden,
+     which would make a screen-filling page scroll by the toolbar's height */
+  min-height: 100dvh;
   color: var(--color-text);
   background: var(--game-blue);
   transition:
