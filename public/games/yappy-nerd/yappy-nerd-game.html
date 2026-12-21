@@ -10,14 +10,12 @@
 html,body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body{position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 #wrap{height:100%;display:grid;place-items:center}
+#w{position:relative}
 canvas{display:block;border-radius:8px}
-#tg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;display:flex;gap:8px;z-index:5}
-#tg button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#2b3a55;color:#fff;font-size:20px;cursor:pointer;position:relative}
-#tg button[aria-pressed="false"]{opacity:.55}
-#tg button[aria-pressed="false"]::after{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:3px solid #ff5a5a;transform:rotate(-45deg)}
+.mute{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.3);border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
+.mus{right:54px}
 </style></head><body>
-<div id="wrap"><canvas id="c" width="360" height="640"></canvas></div>
-<div id="tg"><button id="bm" aria-pressed="true" aria-label="Music">🎵</button><button id="bs" aria-pressed="true" aria-label="Sound effects">🔊</button></div>
+<div id="wrap"><div id="w"><canvas id="c" width="360" height="640"></canvas><button class="mute mus" id="bm" aria-label="Toggle music">🎵</button><button class="mute" id="bs" aria-label="Toggle sound">🔊</button></div></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),wrap=document.getElementById('wrap');let W=360,H=640,GY=560;
 let state='ready',dist=0,score=0,best=0,by=280,vy=0,pipes=[],spawn=0,deadT=0,last=0,t0=0;
@@ -33,7 +31,7 @@ e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.001,t+dur);o.c
 function nz(t,dur,vol,hp){const s=ac.createBufferSource(),e=ac.createGain(),f=ac.createBiquadFilter();s.buffer=nb;f.type='highpass';f.frequency.value=hp;e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(e);e.connect(mg);s.start(t);s.stop(t+dur)}
 function kick(t){const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);e.gain.setValueAtTime(.9,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(e);e.connect(mg);o.start(t);o.stop(t+.22)}
 const BASS=[0,null,null,0,null,12,null,0,null,3,null,5,null,null,7,null],STEP=60/104/4;
-function sched(){if(!musicOn)return;while(nextT<ac.currentTime+.15){play(si,nextT);nextT+=STEP;si=(si+1)%32}}
+function sched(){if(!musicOn||!soundOn)return;while(nextT<ac.currentTime+.15){play(si,nextT);nextT+=STEP;si=(si+1)%32}}
 function play(i,t){const bar=i>>4,s=i&15,root=bar?-2:0,E=41.2*Math.pow(2,root/12);
 if(BASS[s]!==null)tone(E*Math.pow(2,BASS[s]/12),t,.17,'sawtooth',.35,600);
 if([0,6,10].includes(s)||(bar&&s==3))kick(t);
@@ -48,8 +46,9 @@ e.connect(sg);o.start(t);o.stop(t+.32)}
 function thud(){if(!ac||!soundOn)return;const t=ac.currentTime,o=ac.createOscillator(),e=ac.createGain();o.type='square';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(50,t+.3);e.gain.setValueAtTime(.4,t);e.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(e);e.connect(sg);o.start(t);o.stop(t+.32)}
 function bing(){if(!ac||!soundOn)return;const t=ac.currentTime;[880,1320].forEach((f,i)=>{const o=ac.createOscillator(),e=ac.createGain();o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(.001,t+i*.06);e.gain.linearRampToValueAtTime(.25,t+i*.06+.01);e.gain.exponentialRampToValueAtTime(.001,t+i*.06+.18);o.connect(e);e.connect(sg);o.start(t+i*.06);o.stop(t+i*.06+.2)})}
 const bm=document.getElementById('bm'),bs=document.getElementById('bs');
-bm.onclick=e=>{e.stopPropagation();initAudio();musicOn=!musicOn;bm.setAttribute('aria-pressed',musicOn);mg.gain.value=musicOn?.5:0;if(musicOn)nextT=ac.currentTime+.1};
-bs.onclick=e=>{e.stopPropagation();initAudio();soundOn=!soundOn;bs.setAttribute('aria-pressed',soundOn)};
+function setMus(){const on=musicOn&&soundOn;mg.gain.value=on?.5:0;if(on)nextT=ac.currentTime+.1}
+bm.onclick=e=>{e.stopPropagation();initAudio();musicOn=!musicOn;bm.style.opacity=musicOn?1:.4;setMus();bm.blur()};
+bs.onclick=e=>{e.stopPropagation();initAudio();soundOn=!soundOn;bs.textContent=soundOn?'🔊':'🔇';setMus();bs.blur()};
 // ---------- game ----------
 const SN=['const','=>','{ }','</>','git push','null','404','i++','NaN','&&','//TODO','npm i','async','try{','!==','.map()','undefined','sudo','bug?'];
 function reset(){pipes=[];spawn=0;score=0;by=GY/2;vy=0;dist=0}
