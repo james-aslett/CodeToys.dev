@@ -1,21 +1,20 @@
 <template>
-  <footer class="home-footer">
+  <footer class="site-footer">
     <div class="image-wrapper">
-      <span class="robert-speech">hi</span>
-      <img
-        src="@/assets/images/robert.png"
-        alt="Robert"
-        class="image"
-        :class="{ popping: isPopping }"
-        @click="popRobert"
-      />
-      <img
-        src="@/assets/images/bear.png"
-        alt="Bear"
-        class="image bear-image"
-        :class="{ 'bear-popping': isBearPopping }"
-        @click="popBear"
-      />
+      <template v-for="character in characters" :key="character.image">
+        <span v-if="character.speech" class="speech">{{ character.speech }}</span>
+        <img
+          :src="character.image"
+          :alt="character.alt"
+          class="image"
+          :class="{
+            'sidekick-image': character.sidekick,
+            popping: popping[character.image] && !character.sidekick,
+            'sidekick-popping': popping[character.image] && character.sidekick,
+          }"
+          @click="pop(character.image)"
+        />
+      </template>
     </div>
 
     <button type="button" class="privacy-link" @click="openPrivacy">Privacy</button>
@@ -53,6 +52,9 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import type { FooterCharacter } from "@/data/footers";
+
+defineProps<{ characters: FooterCharacter[] }>();
 
 const privacyDialog = ref<HTMLDialogElement | null>(null);
 
@@ -70,27 +72,20 @@ function handleBackdropClick(event: MouseEvent) {
   }
 }
 
-const isPopping = ref(false);
+// which characters are mid-wobble, by image; cleared and set again so a
+// second click restarts the animation
+const popping = ref<Record<string, boolean>>({});
 
-function popRobert() {
-  isPopping.value = false;
+function pop(image: string) {
+  popping.value[image] = false;
   requestAnimationFrame(() => {
-    isPopping.value = true;
-  });
-}
-
-const isBearPopping = ref(false);
-
-function popBear() {
-  isBearPopping.value = false;
-  requestAnimationFrame(() => {
-    isBearPopping.value = true;
+    popping.value[image] = true;
   });
 }
 </script>
 
 <style scoped>
-.home-footer {
+.site-footer {
   position: relative;
   z-index: 1000;
   display: flex;
@@ -111,7 +106,7 @@ function popBear() {
   transform-origin: bottom center;
 }
 
-.bear-image {
+.sidekick-image {
   align-self: flex-end;
   margin-left: 1rem;
   height: 40px;
@@ -122,16 +117,16 @@ function popBear() {
     height: 100px;
   }
 
-  .bear-image {
+  .sidekick-image {
     height: 50px;
   }
 }
 
 .popping {
-  animation: robert-pop 0.8s ease-in-out;
+  animation: character-pop 0.8s ease-in-out;
 }
 
-@keyframes robert-pop {
+@keyframes character-pop {
   0%,
   100% {
     transform: translateY(0) rotate(0);
@@ -147,11 +142,11 @@ function popBear() {
   }
 }
 
-.bear-popping {
-  animation: bear-pop 0.8s ease-in-out;
+.sidekick-popping {
+  animation: sidekick-pop 0.8s ease-in-out;
 }
 
-@keyframes bear-pop {
+@keyframes sidekick-pop {
   0%,
   100% {
     transform: translateY(0) rotate(0);
@@ -167,7 +162,7 @@ function popBear() {
   }
 }
 
-.robert-speech {
+.speech {
   /* font-family: 'Fredoka', sans-serif; */
   font-size: 1.25rem;
   font-weight: 700;
@@ -257,7 +252,7 @@ function popBear() {
 
 @media (prefers-reduced-motion: reduce) {
   .popping,
-  .bear-popping {
+  .sidekick-popping {
     animation: none;
   }
 }

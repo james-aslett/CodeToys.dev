@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from 'vue-router'
 import HomeHeader from '@/components/HomeHeader.vue'
-import HomeFooter from '@/components/HomeFooter.vue'
+import SiteFooter from '@/components/SiteFooter.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
+import { footers } from '@/data/footers'
 import { computed } from 'vue';
 
 const route = useRoute()
 
 const isHome = computed(() => route.name === 'home')
+
+const footerCharacters = computed(() => footers[String(route.name)])
 
 </script>
 
@@ -17,7 +20,7 @@ const isHome = computed(() => route.name === 'home')
   <main class="page-content">
     <RouterView />
   </main>
-  <HomeFooter v-if="isHome" />
+  <SiteFooter v-if="footerCharacters" :characters="footerCharacters" />
 </template>
 
 <style scoped>
