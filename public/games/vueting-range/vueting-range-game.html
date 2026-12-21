@@ -116,7 +116,9 @@ const fitScene=()=>{let s=Math.min(Math.max(1,document.documentElement.clientWid
 addEventListener('resize',fitScene);fitScene();
 sea.innerHTML='<div class="sun"></div><div class="stars"></div><div class="hills"></div><div class="ground"></div><div class="guy">'+GUY+'</div><div class="tgt"><div class="tin">'+TGT+'</div></div><div class="flash"></div><div class="bul"></div><div class="depth">SCORE 00000</div><button class="mute mus" aria-label="Toggle music">🎵</button><button class="mute" aria-label="Toggle sound">🔊</button>';
 const q$=s=>sea.querySelector(s);
-const setTgt=boss=>{const t=q$('.tin');t.classList.toggle('mon',!!boss);t.innerHTML=boss?MON:TGT};
+// Boss finale animations: tracked so a new game can cancel them
+let fxT=null,FX=[];
+const setTgt=boss=>{clearTimeout(fxT);FX.forEach(a=>a.cancel());FX=[];const t=q$('.tin');t.classList.toggle('mon',!!boss);t.innerHTML=boss?MON:TGT};
 const setScore=n=>{q$('.depth').textContent='SCORE '+String(n).padStart(5,'0')};
 let ac,muted=false,musOn=true,mt=null,mg=null,nt=0,ms=0;
 const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
@@ -128,6 +130,12 @@ if(k==='shoot'){nz(t,.12,.25);tn(900,t,.14,'square',.12,120)}
 else if(k==='hit')[659,880,1175,1568].forEach((f,i)=>tn(f,t+i*.06,.09,'square',.09));
 // Game Boy-style boss damage: stuttering square-wave pitch drops, then a low thud
 else if(k==='boss'){for(let i=0;i<6;i++)tn(1400-i*150,t+i*.055,.05,'square',.1,300-i*30);tn(160,t+.33,.25,'square',.1,55);nz(t+.33,.18,.12)}
+// Boss destroyed: long blast, then a short victory jingle
+else if(k==='boom'){nz(t,.7,.35);tn(220,t,.6,'square',.12,30);[523,659,784,1047].forEach((f,i)=>tn(f,t+.55+i*.09,.12,'square',.08))}
+// Boss flees: quick rising footsteps
+else if(k==='flee'){for(let i=0;i<7;i++)tn(300+i*90,t+i*.08,.05,'square',.07,200+i*90)}
+// Boss attacks: growl, then a heavy hit on the player
+else if(k==='attack'){tn(140,t,.45,'sawtooth',.1,70);nz(t+.5,.25,.3);tn(320,t+.5,.35,'square',.12,45)}
 else{tn(300,t,.35,'square',.08,70);tn(180,t+.05,.3,'sawtooth',.05,60);nz(t+.02,.2,.06)}}catch(_){}};
 const CHR=[0,-4,3,-2],MEL='12,x,15,x,19,x,15,x,12,x,x,x,15,17,19,x,17,x,15,x,12,x,15,x,17,x,x,x,19,x,17,15,19,x,22,x,24,x,22,x,19,x,x,x,17,x,19,22,22,x,19,x,17,x,15,x,12,x,15,x,19,x,x,x'.split(',').map(v=>v==='x'?null:+v);
 const sched=()=>{if(!musOn||muted||!ac||!mg)return;while(nt<ac.currentTime+.4){const st=ms&15,r=CHR[(ms>>4)&3],t=nt,m=MEL[ms%64];
@@ -152,6 +160,21 @@ b.style.display='block';
 b.animate([{transform:'translate(0,0)'},{transform:'translate('+(ok?x1-x0:W-x0+20)+'px,'+(ok?0:-70)+'px)'}],{duration:ok?300:520,easing:'linear'}).onfinish=()=>{b.style.display='none'};
 setTimeout(()=>{if(ok){tin.classList.add('hit');sfx(G&&G.m.boss?'boss':'hit');spark(t.offsetLeft+24,122);pop('HIT!',t.offsetLeft-2,72,'#7cff8a')}else{sfx('miss');pop('MISS',t.offsetLeft-2,72,'#ff6b6b')}
 setTimeout(()=>tin.classList.remove('hit'),ok?900:500)},300);
+}
+const fxA=(e,k,o)=>{const a=e.animate(k,{fill:'forwards',...o});FX.push(a);return a};
+// End of the boss battle: 'win' destroys the monster, 'flee' sends it running off, 'lose' has it attack the player
+function finale(k){
+const t=q$('.tgt'),g=q$('.guy'),W=sea.clientWidth,x=t.offsetLeft;
+if(k==='win'){sfx('boom');pop('DESTROYED!',x-70,60,'#ffe14d');
+for(let i=0;i<6;i++)setTimeout(()=>spark(x+6+Math.random()*36,84+Math.random()*50),i*90);
+fxA(t,[{transform:'none',opacity:1,filter:'brightness(1)'},{transform:'translateX(3px)',opacity:1,filter:'brightness(3)',offset:.3},{transform:'translateX(-3px) scale(1.1,.9)',opacity:1,filter:'brightness(3)',offset:.6},{transform:'scale(1.5,.1)',opacity:0,filter:'brightness(3)'}],{duration:800,easing:'steps(8)'})}
+else if(k==='flee'){sfx('flee');pop('IT GOT AWAY!',x-100,60,'#ffb36b');
+fxA(t,[{transform:'translate(0,0) scaleX(1)'},{transform:'translate(0,-8px) scaleX(-1)',offset:.15},{transform:'translate(0,0) scaleX(-1)',offset:.25},{transform:'translate('+(W-x+20)+'px,0) scaleX(-1)'}],{duration:1100,easing:'steps(11)'})}
+else{sfx('attack');const d=x-60;
+fxA(t,[{transform:'translateX(0)'},{transform:'translateX(10px)',offset:.3},{transform:'translateX(-'+d+'px)',offset:.55},{transform:'translateX(-'+(d-24)+'px)',offset:.7},{transform:'translateX(-'+(d-24)+'px)'}],{duration:900,easing:'steps(9)'});
+g.style.transformOrigin='50% 100%';
+fxA(g,[{transform:'none',filter:'brightness(1)'},{transform:'translateX(-6px)',filter:'brightness(3) saturate(0)',offset:.3},{transform:'translate(10px,4px) rotate(-90deg)',filter:'brightness(1)'}],{duration:500,delay:500,easing:'steps(5)'});
+setTimeout(()=>pop('K.O.',20,70,'#ff6b6b'),500)}
 }
 
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -365,16 +388,19 @@ if(ok){gain=Math.round(100*(1+Math.min(G.streak,5)*.2))+(G.m.boss?Math.max(0,G.l
 else{G.streak=0;if(G.m.boss)G.lives--}setScore(G.score);shoot(ok);
 const fb=G.fb;fb.className='fb '+(ok?'good':'bad');fb.replaceChildren(el('b',null,ok?'Correct +'+gain:'Not quite'),el('p',null,why));
 const last=G.i>=G.qs.length-1||(G.m.boss&&G.lives<=0);
+// Boss outcome: 8+ correct and the last shot hits = destroyed; 8+ but the last shot misses = it runs away; under 8 = it attacks
+if(G.m.boss&&last){G.end=G.ok>=8?(ok?'win':'flee'):'lose';fxT=setTimeout(()=>finale(G.end),ok?1000:700)}
 const nx=el('button','primary',last?'See results':'Next');nx.onclick=()=>last?end():(G.i++,ask());
 fb.append(nx);nx.focus();
 const h=$app.querySelector('.hud');if(h)h.replaceWith(hud());
 }
 function end(){
 stop();parent.postMessage({type:'codetoys:score',score:G.score},location.origin);const b=store.get();const rec=G.score>(b[G.m.id]||0);if(rec){b[G.m.id]=G.score;store.set(b)}
-const won=!G.m.boss||G.lives>0;scrollTo(0,0);
-$app.replaceChildren(el('h1',null,G.m.boss?(won?'Boss defeated':'Game over'):'Round complete'),
+scrollTo(0,0);
+$app.replaceChildren(el('h1',null,G.m.boss?{win:'Boss defeated',flee:'The boss got away',lose:'Game over'}[G.end]:'Round complete'),
 el('div','big',G.score+' pts'),
 el('p','sub',G.ok+' of '+(G.i+1)+' correct'+(rec?'. New best!':'.')));
+if(G.m.boss&&G.end!=='win')$app.append(el('p','sub','Get 8 of 10 right, and hit the last one, to destroy the boss.'));
 const r=el('div','row');
 const again=el('button','primary','Play again');again.onclick=()=>start(G.m);
 const mn=el('button','ghost','Menu');mn.onclick=menu;
