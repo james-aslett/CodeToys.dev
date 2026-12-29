@@ -93,6 +93,7 @@ function pop(image: string) {
   justify-content: center;
   padding-top: 10px;
   background: var(--game-blue);
+  overflow: clip;
 }
 
 .image-wrapper {
