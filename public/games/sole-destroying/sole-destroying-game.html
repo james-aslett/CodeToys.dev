@@ -238,7 +238,17 @@ function loop(ts){
 }
 /* ---- audio ---- */
 let ac,mg,sg,nb,stp=0,nt=0;
-const CH=[[57,60,64,70],[58,62,65,70],[60,64,67,72],[58,62,65,70]],BS=[33,34,36,34],AR=[0,1,2,3,2,3,1,2];
+const ML=[
+ 77,0,78,0,0,0,77,0,0,0,80,0,82,0,0,0,
+ 0,0,85,0,84,0,82,0,80,0,0,0,78,0,0,0,
+ 77,0,78,0,0,0,77,0,0,0,80,0,82,0,0,0,
+ 0,0,85,0,84,0,82,0,80,0,0,0,78,0,0,0
+],BS=[
+ 46,58,46,58,46,58,46,58,46,58,46,58,46,58,46,58,
+ 46,58,46,58,46,58,46,58,46,58,46,58,46,58,46,58,
+ 44,56,44,56,44,56,44,56,44,56,44,56,44,56,44,56,
+ 44,56,44,56,44,56,44,56,44,56,44,56,44,56,44,56
+];
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function o(type,f,t0,dur,vol,dest,f2,lp){
  const os=ac.createOscillator(),g=ac.createGain();os.type=type;os.frequency.setValueAtTime(f,t0);
@@ -253,13 +263,14 @@ function nz(t0,dur,vol,ft,fq,dest){
 }
 function play(s,t0){
  const st=s%16,bar=s>>4;
- if(st%4==0)o('sine',150,t0,.2,1,mg,42);
- if(st==4||st==12)nz(t0,.14,.5,'bandpass',1600,mg);
- if(st%4==2)nz(t0,.1,.22,'highpass',7000,mg);else if(st%2)nz(t0,.03,.07,'highpass',8000,mg);
- if(st%4==2||st%8==7)o('sawtooth',mf(BS[bar]),t0,.17,.4,mg,null,600);
- o('square',mf(CH[bar][AR[st%8]]+12),t0,.11,.09,mg,null,3500);
+ if(st==0||st==10)o('sine',150,t0,.2,1,mg,42);
+ if(st==4||st==12)nz(t0,.12,.35,'bandpass',900,mg);
+ if(st%4==2)nz(t0,.14,.5,'bandpass',1600,mg);
+ nz(t0,.03,.07,'highpass',8000,mg);
+ o('square',mf(BS[s]),t0,.11,.25,mg,null,900);
+ if(ML[s])o('square',mf(ML[s]),t0,.17,.09,mg,null,3500);
 }
-function sched(){while(nt<ac.currentTime+.15){play(stp,nt);nt+=60/134/4;stp=(stp+1)%64}}
+function sched(){while(nt<ac.currentTime+.15){play(stp,nt);nt+=60/135/4;stp=(stp+1)%64}}
 function initAudio(){
  try{
   if(ac){if(ac.state=='suspended')ac.resume();return}
