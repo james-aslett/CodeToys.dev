@@ -4,7 +4,8 @@
 
     <Transition name="toast">
       <div v-if="newBest !== null" class="toast" role="status">
-        🏆 New high score! {{ newBest.toLocaleString() }}
+        🏆 New high score! {{ newBest.score.toLocaleString() }}
+        <template v-if="newBest.modeName">({{ newBest.modeName }})</template>
       </div>
     </Transition>
   </div>
@@ -24,11 +25,12 @@ const props = defineProps<{
 const frame = useTemplateRef('frame')
 const { recordScore } = useHighScores()
 
-/** The score to show in the banner, or null when it's hidden */
-const newBest = ref<number | null>(null)
+/** What to show in the banner, or null when it's hidden */
+const newBest = ref<{ score: number; modeName?: string } | null>(null)
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 
-// Games send { type: 'codetoys:score', score } when a game ends.
+// Games send { type: 'codetoys:score', score } when a game ends. Games with modes
+// add { mode, modeName, previousBest } so each mode has its own high score.
 function onMessage(event: MessageEvent) {
   // Only accept messages from this page's own game
   if (event.source !== frame.value?.contentWindow) return
@@ -37,8 +39,12 @@ function onMessage(event: MessageEvent) {
   const score = Number(event.data.score)
   if (!Number.isFinite(score)) return
 
-  if (recordScore(props.path, score)) {
-    newBest.value = score
+  const mode = event.data.mode ? String(event.data.mode) : undefined
+  const modeName = mode && String(event.data.modeName ?? mode)
+  const previousBest = Number(event.data.previousBest) || 0
+
+  if (recordScore(props.path, score, mode, previousBest)) {
+    newBest.value = { score, modeName }
     clearTimeout(hideTimer)
     hideTimer = setTimeout(() => (newBest.value = null), 4000)
   }
@@ -79,11 +85,13 @@ onUnmounted(() => {
   left: 50%;
   transform: translateX(-50%);
   padding: 0.6rem 1.2rem;
-  border-radius: 999px;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  border-radius: 1.5rem;
   background: #ffd23f;
   color: #07131c;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: center;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
   pointer-events: none; /* never block clicks on the game */
 }

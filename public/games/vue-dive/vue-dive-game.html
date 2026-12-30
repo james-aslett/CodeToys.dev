@@ -515,6 +515,13 @@
         flex-direction: column;
         gap: 2px;
       }
+      .mode em {
+        display: block;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
       .mode span {
         font-size: 0.78rem;
         font-weight: 500;
@@ -1366,6 +1373,12 @@
       ]
       // Points lost from a correct answer if its hint was shown
       const hintCost = (q) => Math.round(TIERS[q.d - 1].pts * 0.2)
+      const MODES = [
+        ['mc', 'Dive in', '20 random questions'],
+        ['weak', 'Weak-spot dive', 'Targets your weakest topics'],
+        ['type', 'Type the answer', 'Recall the exact syntax'],
+        ['bug', 'Spot the bug', 'Tap the broken line'],
+      ]
       const RANKS = [
         [5000, 'Trench Master'],
         [3500, 'Abyss Walker'],
@@ -1463,6 +1476,17 @@
               }
             })(),
           )
+          // Best depth for each mode, keyed by the ids in MODES. best is the deepest of them all.
+          const modeBests = ref(
+            (() => {
+              try {
+                return JSON.parse(localStorage.getItem('vuedive_bests')) || {}
+              } catch (_) {
+                return {}
+              }
+            })(),
+          )
+          const record = ref('') // what the last dive beat: 'all', 'mode' or ''
           let ac
           const mus = ref(true)
           let mt = null,
@@ -1717,7 +1741,26 @@
           const next = () => {
             if (i.value >= qs.value.length - 1) {
               ph.value = 'end'
-              parent.postMessage({ type: 'codetoys:score', score: depth.value }, location.origin)
+              const m = mode.value,
+                previousBest = modeBests.value[m] || 0
+              parent.postMessage(
+                {
+                  type: 'codetoys:score',
+                  score: depth.value,
+                  mode: m,
+                  modeName: MODES.find((x) => x[0] === m)[1],
+                  previousBest,
+                },
+                location.origin,
+              )
+              record.value =
+                depth.value > best.value ? 'all' : depth.value > previousBest ? 'mode' : ''
+              if (depth.value > previousBest) {
+                modeBests.value = { ...modeBests.value, [m]: depth.value }
+                try {
+                  localStorage.setItem('vuedive_bests', JSON.stringify(modeBests.value))
+                } catch (_) {}
+              }
               if (depth.value > best.value) {
                 best.value = depth.value
                 try {
@@ -1827,17 +1870,15 @@
                 e(
                   'div',
                   { class: 'modes' },
-                  ...[
-                    ['mc', 'Dive in', '20 random questions'],
-                    ['weak', 'Weak-spot dive', 'Targets your weakest topics'],
-                    ['type', 'Type the answer', 'Recall the exact syntax'],
-                    ['bug', 'Spot the bug', 'Tap the broken line'],
-                  ].map(([m, n, s]) =>
+                  ...MODES.map(([m, n, s]) =>
                     e(
                       'button',
                       { class: 'go mode', onClick: () => start(m) },
                       e('b', null, n),
                       e('span', null, s),
+                      modeBests.value[m]
+                        ? e('em', null, 'Best ' + modeBests.value[m].toLocaleString() + ' m')
+                        : null,
                     ),
                   ),
                 ),
@@ -2017,9 +2058,13 @@
                     ' of ' +
                     qs.value.length +
                     ' correct. ' +
-                    (d >= best.value && d > 0
+                    (record.value === 'all'
                       ? 'New deepest dive!'
-                      : 'Deepest: ' + best.value.toLocaleString() + ' m'),
+                      : record.value === 'mode'
+                        ? 'New best for this mode!'
+                        : 'Best for this mode: ' +
+                          (modeBests.value[mode.value] || 0).toLocaleString() +
+                          ' m'),
                 ),
                 rev.length ? e('p', null, 'Revise: ' + rev.join(', ')) : null,
                 e('button', { class: 'go', onClick: () => start(mode.value) }, 'Dive again'),

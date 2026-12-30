@@ -31,12 +31,14 @@
           <button
             type="button"
             class="close-button"
-            aria-label="Close privacy notice"
+            aria-label="Close privacy policy"
             @click="closePrivacy"
           >
-            &times;
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
           </button>
-          <h2 id="privacy-title">Privacy notice</h2>
+          <h2 id="privacy-title">Privacy Policy</h2>
           <p id="privacy-description">
             CodeToys.dev does not intentionally set cookies or send your game statistics to a server.
             Game statistics are saved in your browser's local storage, so they remain on this device.
@@ -241,14 +243,15 @@ function pop(image: string) {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
+  display: grid;
+  place-items: center;
   width: 2rem;
   height: 2rem;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: #eef1f4;
   color: #1f2933;
-  font-size: 1.5rem;
-  line-height: 1;
   cursor: pointer;
 }
 

@@ -2,7 +2,10 @@ import { readonly, ref, watch } from 'vue'
 
 const STORAGE_KEY = 'codetoys:high-scores'
 
-/** Best score per game, keyed by the game's path (e.g. 'baguettris'). */
+/**
+ * Best score per game, keyed by the game's path (e.g. 'baguettris').
+ * Games with modes also have one per mode (e.g. 'vueting-range:boss').
+ */
 type HighScores = Record<string, number>
 
 function load(): HighScores {
@@ -22,11 +25,25 @@ const bests = ref<HighScores>(load())
 watch(bests, (value) => localStorage.setItem(STORAGE_KEY, JSON.stringify(value)), { deep: true })
 
 export function useHighScores() {
-  /** Saves the score if it beats the game's best. Returns true for a new best. */
-  function recordScore(gamePath: string, score: number): boolean {
-    if (score <= (bests.value[gamePath] ?? 0)) return false
-    bests.value[gamePath] = score
+  function saveIfBest(key: string, score: number, previousBest = 0): boolean {
+    if (score <= Math.max(bests.value[key] ?? 0, previousBest)) return false
+    bests.value[key] = score
     return true
+  }
+
+  /**
+   * Saves the score if it beats the game's best. Returns true for a new best.
+   * For a game with modes, that means the best for the mode played. previousBest
+   * is the game's own record for the mode, which may be older than the site's.
+   */
+  function recordScore(
+    gamePath: string,
+    score: number,
+    mode?: string,
+    previousBest?: number,
+  ): boolean {
+    const isGameBest = saveIfBest(gamePath, score)
+    return mode ? saveIfBest(`${gamePath}:${mode}`, score, previousBest) : isGameBest
   }
 
   // readonly stops components changing scores directly; they must use recordScore.

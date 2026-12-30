@@ -18,10 +18,10 @@ export interface Game {
 
 /** Every game on the site. Adding one here creates its route and its button. */
 export const games: Game[] = [
+  { path: 'carrion-camping', title: 'Carrion Camping', section: 'arcade-lounge', image: CarrionCampingButton },
+  { path: 'sole-destroying', title: 'Sole Destroying', section: 'arcade-lounge', image: SoleDestroyingButton },
   { path: 'baguettris', title: 'Baguettris', section: 'arcade-lounge', image: BaguettrisButton },
   { path: 'yappy-nerd', title: 'Yappy Nerd', section: 'arcade-lounge', image: YappyNerdButton },
-  { path: 'sole-destroying', title: 'Sole Destroying', section: 'arcade-lounge', image: SoleDestroyingButton },
-  { path: 'carrion-camping', title: 'Carrion Camping', section: 'arcade-lounge', image: CarrionCampingButton },
   { path: 'vue-dive', title: 'Vue Dive', section: 'learn-while-u-fun', image: VueDiveButton },
   { path: 'vueting-range', title: 'Vueting Range', section: 'learn-while-u-fun', image: VuetingRangeButton },
 ]
