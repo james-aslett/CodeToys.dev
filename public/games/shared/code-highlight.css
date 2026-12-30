@@ -1,0 +1,75 @@
+/* Colours for the pieces returned by code-highlight.js */
+:root {
+  --hl-kw: #8b2fa8;
+  --hl-fn: #1a56b0;
+  --hl-str: #8f4500;
+  --hl-num: #b3261e;
+  --hl-type: #00677d;
+  --hl-prop: #3f4f9e;
+  --hl-tag: #0f6640;
+  --hl-attr: #7a5200;
+  --hl-com: #4c5e69;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hl-kw: #dba6ff;
+    --hl-fn: #7cc4ff;
+    --hl-str: #ffb98a;
+    --hl-num: #ff9d9d;
+    --hl-type: #5fe0e6;
+    --hl-prop: #b9c6ff;
+    --hl-tag: #7fe3ae;
+    --hl-attr: #f2d479;
+    --hl-com: #a3bac7;
+  }
+}
+:root[data-theme="dark"] {
+  --hl-kw: #dba6ff;
+  --hl-fn: #7cc4ff;
+  --hl-str: #ffb98a;
+  --hl-num: #ff9d9d;
+  --hl-type: #5fe0e6;
+  --hl-prop: #b9c6ff;
+  --hl-tag: #7fe3ae;
+  --hl-attr: #f2d479;
+  --hl-com: #a3bac7;
+}
+.hl-kw {
+  color: var(--hl-kw);
+}
+.hl-fn {
+  color: var(--hl-fn);
+}
+.hl-str {
+  color: var(--hl-str);
+}
+.hl-num {
+  color: var(--hl-num);
+}
+.hl-type {
+  color: var(--hl-type);
+}
+.hl-prop {
+  color: var(--hl-prop);
+}
+.hl-tag {
+  color: var(--hl-tag);
+}
+.hl-attr {
+  color: var(--hl-attr);
+}
+.hl-com {
+  color: var(--hl-com);
+  font-style: italic;
+}
+/* The gap in a fill-the-blank question */
+.hl-blank {
+  color: var(--acc);
+  font-weight: 800;
+}
+/* Answer options that are code */
+.opt.hl-opt {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}

@@ -17,44 +17,50 @@
       </template>
     </div>
 
-    <button type="button" class="privacy-link" @click="openPrivacy">Privacy</button>
+    <template v-if="isHome">
+      <button type="button" class="privacy-link" @click="openPrivacy">Privacy</button>
 
-    <dialog
-      ref="privacyDialog"
-      class="privacy-dialog"
-      aria-labelledby="privacy-title"
-      aria-describedby="privacy-description"
-      @click="handleBackdropClick"
-    >
-      <div class="privacy-content">
-        <button
-          type="button"
-          class="close-button"
-          aria-label="Close privacy notice"
-          @click="closePrivacy"
-        >
-          &times;
-        </button>
-        <h2 id="privacy-title">Privacy notice</h2>
-        <p id="privacy-description">
-          CodeToys.dev does not intentionally set cookies or send your game statistics to a server.
-          Game statistics are saved in your browser's local storage, so they remain on this device.
-          You can remove them by clearing this site's browser data.
-        </p>
-        <p>
-          This site is hosted on Cloudflare, which may process standard technical request data to
-          deliver and protect the site.
-        </p>
-      </div>
-    </dialog>
+      <dialog
+        ref="privacyDialog"
+        class="privacy-dialog"
+        aria-labelledby="privacy-title"
+        aria-describedby="privacy-description"
+        @click="handleBackdropClick"
+      >
+        <div class="privacy-content">
+          <button
+            type="button"
+            class="close-button"
+            aria-label="Close privacy notice"
+            @click="closePrivacy"
+          >
+            &times;
+          </button>
+          <h2 id="privacy-title">Privacy notice</h2>
+          <p id="privacy-description">
+            CodeToys.dev does not intentionally set cookies or send your game statistics to a server.
+            Game statistics are saved in your browser's local storage, so they remain on this device.
+            You can remove them by clearing this site's browser data.
+          </p>
+          <p>
+            This site is hosted on Cloudflare, which may process standard technical request data to
+            deliver and protect the site.
+          </p>
+        </div>
+      </dialog>
+    </template>
   </footer>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
 import type { FooterCharacter } from "@/data/footers";
 
 defineProps<{ characters: FooterCharacter[] }>();
+
+const route = useRoute();
+const isHome = computed(() => route.name === "home");
 
 const privacyDialog = ref<HTMLDialogElement | null>(null);
 

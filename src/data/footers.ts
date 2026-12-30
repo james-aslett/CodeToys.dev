@@ -2,8 +2,8 @@ import robert from '@/assets/images/robert.png'
 import bear from '@/assets/images/bear.png'
 import controlly from '@/assets/images/controlly.png'
 import spiker from '@/assets/images/spiker.png'
-// import arcadeSidekick from '@/assets/images/arcade-lounge-sidekick.png'
-// import learnSidekick from '@/assets/images/learn-while-u-fun-sidekick.png'
+import duck from '@/assets/images/duck.png'
+import car from '@/assets/images/car.png'
 
 export interface FooterCharacter {
   image: string
@@ -18,11 +18,11 @@ export const footers: Record<string, FooterCharacter[]> = {
     { image: bear, alt: 'Bear', sidekick: true },
   ],
   'arcade-lounge': [
-    { image: controlly, alt: 'Controlly', speech: 'play!' },
+    { image: controlly, alt: 'Controlly', speech: 'play' },
     { image: spiker, alt: 'Spiker', sidekick: true },
-  ]
-  // 'learn-while-u-fun': [
-  //   { image: learnMain, alt: 'Learn While-U-Fun character', speech: 'learn!' },
-  //   { image: learnSidekick, alt: 'Learn While-U-Fun sidekick', sidekick: true },
-  // ],
+  ],
+  'learn-while-u-fun': [
+    { image: duck, alt: 'Duck', speech: 'learn' },
+    { image: car, alt: 'Car', sidekick: true },
+  ],
 }
