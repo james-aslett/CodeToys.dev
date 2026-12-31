@@ -1,10 +1,10 @@
 <template>
   <header class="site-header">
     <RouterLink to="/" class="logo-link">
-      <img src="@/assets/images/main-logo.png" alt="CodeToys Logo" class="logo" />
+      <img src="@/assets/images/main-logo.webp" alt="CodeToys Logo" class="logo" />
       <span class="domain-suffix">.dev</span>
     </RouterLink>
-    <img src="@/assets/images/me.png" alt="Me" class="me" />
+    <img src="@/assets/images/me.webp" alt="Me" class="me" />
   </header>
 </template>
 

@@ -1,7 +1,7 @@
 <template>
   <header class="home-header">
     <div class="logo-wrapper">
-      <img src="@/assets/images/main-logo.png" alt="CodeToys Logo" class="logo" />
+      <img src="@/assets/images/main-logo.webp" alt="CodeToys Logo" class="logo" />
       <span class="domain-suffix">.dev</span>
     </div>
   </header>

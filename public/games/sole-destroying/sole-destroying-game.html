@@ -9,7 +9,7 @@ html,body{margin:0;background:#12202e;overflow:hidden;touch-action:manipulation;
 body{position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 body{display:flex;align-items:center;justify-content:center}
 #w{position:relative}
-canvas{display:block;border-radius:8px}
+canvas{display:block}
 .mute{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.3);border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
 .mus{right:54px}
 </style></head><body>
@@ -17,10 +17,11 @@ canvas{display:block;border-radius:8px}
 <button class="mute mus" id="bm" aria-label="Toggle music">🎵</button>
 <button class="mute" id="bs" aria-label="Toggle sound">🔊</button></div>
 <script src="../shared/game-title.js" data-game="sole-destroying"></script>
+<script src="../shared/game-text.js"></script>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 const COLS=['#e63946','#2a9d8f','#f4a261','#9b5de5','#00bbf9','#f15bb5'];
-let W=0,H,G,PX,S=1,state='ready',lvl=1,cleared=0,spawned=0,speed=300,v=140,d=0,T=0,py,vy,jc,ph=0,rot=0,obs=[],gap=0,t=0,deadT=0,parts=[],shoesOn=true,shoeDrop=0,burst=false,newShoes=false,shake=0,last=0,mOn=true,sOn=true;
+let W=0,H,G,PX,tall,state='ready',lvl=1,cleared=0,spawned=0,speed=300,v=140,d=0,T=0,py,vy,jc,ph=0,rot=0,obs=[],gap=0,t=0,deadT=0,parts=[],shoesOn=true,shoeDrop=0,burst=false,newShoes=false,shake=0,last=0,mOn=true,sOn=true;
 let best=0;try{best=+localStorage.getItem('soleDestroyingBest')||0}catch(e){}
 const score=()=>(lvl-1)*20+cleared;
 let peak=0,runBest=best;// peak: highest score reached this run (retries reset cleared); runBest: best before this run
@@ -35,7 +36,7 @@ const PAL={
 const WI={sun:'☀️',rain:'🌧️',storm:'⛈️',sunset:'🌅',night:'🌙'};
 let wx='sun',TG,cur,drops=[],lt=3,fl=0,bolt=[];
 const rgb=a=>'rgb('+a.map(Math.round).join(',')+')';
-function target(k){return Object.assign({},PAL[k],{sy:k=='sunset'?G-105:(W<400?86:70)})}
+function target(k){return Object.assign({},PAL[k],{sy:k=='sunset'?G-105:(tall?86:70)})}
 function nextWx(){const L=Object.keys(PAL).filter(k=>k!=wx);wx=L[Math.floor(Math.random()*L.length)];TG=target(wx);lt=1.2}
 function mkBolt(){const a=[];let bx=W*(.15+Math.random()*.7),y=0;while(y<G-10){a.push([bx,y]);bx+=(Math.random()-.5)*40;y+=25+Math.random()*20}a.push([bx,G]);return a}
 function fx(){
@@ -53,10 +54,17 @@ const TALL=[{n:'crates',w:38,h:120},{n:'wall',w:40,h:118}];
 function layout(){
  document.documentElement.style.setProperty('--app-h',Math.round(window.visualViewport?visualViewport.height:innerHeight)+'px');
  const bd=document.body,cs=getComputedStyle(bd),aw=bd.clientWidth,ah=bd.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
- const p=ah>aw,nw=p?360:640,nh=p?640:360;
- S=Math.min(aw/nw,ah/nh);
- cv.style.width=nw*S+'px';cv.style.height=nh*S+'px';
- if(nw!==W){if(state!='ready'&&lives>0)sendScore();newRun();W=nw;H=nh;cv.width=W*2;cv.height=H*2;G=Math.round(H*(p?.8:.78));PX=p?90:120;state='ready';lvl=1;lives=3;startLevel();wx='sun';TG=target('sun');cur=JSON.parse(JSON.stringify(TG));drops=Array.from({length:140},(_,i)=>({x:hs(i)*W*1.3,y:hs(i+300)*H,s:600+hs(i+7)*300}))}
+ // Fill the screen. The view takes its shape, so a wider screen shows more of the scene
+ const p=ah>aw,nw=p?360:Math.max(480,360*aw/ah),nh=nw*ah/aw;
+ cv.style.width=aw+'px';cv.style.height=ah+'px';
+ // Draw at the screen's own resolution, so nothing is stretched and blurred
+ const dpr=Math.min(devicePixelRatio||1,3),cw=Math.round(aw*dpr),ch=Math.round(ah*dpr);
+ if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+ if(nw===W&&nh===H)return;
+ const turned=p!==tall,oldG=G;tall=p;W=nw;H=nh;G=Math.round(H*(p?.8:.78));
+ if(turned){if(state!='ready'&&lives>0)sendScore();newRun();PX=p?90:120;state='ready';lvl=1;lives=3;startLevel();wx='sun';TG=target('sun');cur=JSON.parse(JSON.stringify(TG))}
+ else{py+=G-oldG;cur.sy+=target(wx).sy-TG.sy;TG.sy=target(wx).sy}
+ drops=Array.from({length:140},(_,i)=>({x:hs(i)*W*1.3,y:hs(i+300)*H,s:600+hs(i+7)*300}))
 }
 function startLevel(){cleared=0;spawned=0;obs=[];py=G;vy=0;jc=0;rot=0;parts=[];shoesOn=true;shoeDrop=0;burst=false;newShoes=false;speed=300*Math.pow(1.02,lvl-1);gap=0}
 function shoeCol(){return COLS[(lvl-1)%6]}
@@ -113,14 +121,14 @@ function update(dt){
 }
 function hill(base,amp,per,f,col,ph0){
  x.fillStyle=col;x.beginPath();x.moveTo(0,G);
- for(let i=0;i<=W;i+=10){const u=(i+d*f)/per+ph0;x.lineTo(i,base-amp*(.5+.5*Math.sin(u))-amp*.3*Math.sin(u*2.7+ph0))}
- x.lineTo(W,G);x.fill();
+ for(let i=0;i<W+10;i+=10){const u=(i+d*f)/per+ph0;x.lineTo(i,base-amp*(.5+.5*Math.sin(u))-amp*.3*Math.sin(u*2.7+ph0))}
+ x.lineTo(W+10,G);x.fill();
 }
 function bg(){
  let g=x.createLinearGradient(0,0,0,G);g.addColorStop(0,rgb(cur.t));g.addColorStop(1,rgb(cur.b));x.fillStyle=g;x.fillRect(0,0,W,H);
  const sx=W*.74,sy=cur.sy;
  if(cur.mv>.01){x.fillStyle='#fff';for(let i=0;i<45;i++){x.globalAlpha=cur.mv*(.45+.45*Math.sin(T*2+i*3));x.fillRect(hs(i)*W,hs(i+50)*(G-70),1.6,1.6)}
-  x.globalAlpha=cur.mv;const my=W<400?86:70;x.fillStyle='#f6f2d2';x.beginPath();x.arc(sx,my,22,0,7);x.fill();x.fillStyle=rgb(cur.t);x.beginPath();x.arc(sx+9,my-5,19,0,7);x.fill();x.globalAlpha=1}
+  x.globalAlpha=cur.mv;const my=tall?86:70;x.fillStyle='#f6f2d2';x.beginPath();x.arc(sx,my,22,0,7);x.fill();x.fillStyle=rgb(cur.t);x.beginPath();x.arc(sx+9,my-5,19,0,7);x.fill();x.globalAlpha=1}
  x.globalAlpha=cur.sv;const sc=cur.sc.map(Math.round).join(',');g=x.createRadialGradient(sx,sy,10,sx,sy,110);g.addColorStop(0,'rgba('+sc+',.9)');g.addColorStop(1,'rgba('+sc+',0)');x.fillStyle=g;x.fillRect(sx-110,sy-110,220,220);
  x.save();x.translate(sx,sy);x.rotate(T*.15);x.fillStyle='rgba('+sc+',.3)';
  for(let i=0;i<12;i++){x.rotate(Math.PI/6);x.beginPath();x.moveTo(0,0);x.lineTo(110,-8);x.lineTo(110,8);x.fill()}
@@ -200,17 +208,16 @@ function drawPlayer(){
  man(py<G-1);x.restore();
 }
 function txt(s,px,py2,size,fill,stroke,al){
- x.font='bold '+size+'px system-ui,sans-serif';x.textAlign=al||'center';x.lineJoin='round';
- x.lineWidth=Math.max(3,size/6);x.strokeStyle=stroke||'rgba(0,0,0,.55)';x.strokeText(s,px,py2);x.fillStyle=fill||'#fff';x.fillText(s,px,py2);
+ GameText.draw(x,s,px,py2,{size,fill:fill||'#fff',edge:stroke||'#17384a',align:al});
 }
 function draw(){
- x.setTransform(2,0,0,2,0,0);
+ x.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  x.save();
  if(shake>0)x.translate((Math.random()-.5)*shake*14,(Math.random()-.5)*shake*14);
  bg();obs.forEach(drawObs);drawPlayer();fx();
  parts.forEach(q=>{x.save();x.translate(q.x,q.y);x.rotate(q.r);x.globalAlpha=Math.min(1,q.l*2);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore()});
  x.restore();
- const p=W<400;
+ const p=tall;
  if(state!='ready'){
   txt('LEVEL '+lvl+' '+WI[wx],12,26,18,'#fff',null,'left');
   x.fillStyle='rgba(0,0,0,.4)';x.fillRect(12,34,120,10);x.fillStyle='#ffd43b';x.fillRect(12,34,120*cleared/20,10);

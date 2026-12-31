@@ -3,9 +3,7 @@
     <div class="image-wrapper">
       <template v-for="character in characters" :key="character.image">
         <span v-if="character.speech" class="speech">{{ character.speech }}</span>
-        <img
-          :src="character.image"
-          :alt="character.alt"
+        <span
           class="image"
           :class="{
             'sidekick-image': character.sidekick,
@@ -13,7 +11,10 @@
             'sidekick-popping': popping[character.image] && character.sidekick,
           }"
           @click="pop(character.image)"
-        />
+        >
+          <img :src="character.image" :alt="character.alt" />
+          <CharacterEyes v-if="character.eyes" v-bind="character.eyes" />
+        </span>
       </template>
     </div>
 
@@ -63,6 +64,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
+import CharacterEyes from "@/components/CharacterEyes.vue";
 import type { FooterCharacter } from "@/data/footers";
 
 defineProps<{ characters: FooterCharacter[] }>();
@@ -117,8 +119,14 @@ function pop(image: string) {
 }
 
 .image {
+  position: relative;
   height: 80px;
   transform-origin: bottom center;
+}
+
+.image img {
+  display: block;
+  height: 100%;
 }
 
 .sidekick-image {

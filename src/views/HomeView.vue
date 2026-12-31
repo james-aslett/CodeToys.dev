@@ -17,7 +17,7 @@
 import FeaturePage from '@/components/FeaturePage.vue'
 import GameButton from '@/components/GameButton.vue'
 import SyncLink from '@/components/SyncLink.vue'
-import logo from '@/assets/images/logo.png'
+import logo from '@/assets/images/logo.webp'
 import ArcadeLoungeButton from '@/assets/images/arcade-lounge-btn.webp'
 import LearnWhileUFunButton from '@/assets/images/learn-while-u-fun-btn.webp'
 

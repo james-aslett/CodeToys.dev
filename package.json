@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "run-p dev:*",
-    "dev:site": "vite",
+    "dev": "vite",
+    "dev:sync": "run-p dev dev:api",
     "dev:api": "wrangler dev --port 8787 --assets public",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",

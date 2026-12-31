@@ -1,6 +1,6 @@
 <template>
   <div class="game-wrapper">
-    <iframe ref="frame" :src="src" :title="title" class="game-frame" />
+    <iframe ref="frame" :src="src" :title="title" class="game-frame" @load="focusGame" />
 
     <Transition name="toast">
       <div v-if="newBest !== null" class="toast" role="status">
@@ -50,11 +50,31 @@ function onMessage(event: MessageEvent) {
   }
 }
 
+// Key presses only reach the game while its frame has focus
+const focusGame = () => frame.value?.focus({ preventScroll: true })
+
+// The frame doesn't get focus when some games are clicked, and loses it when the page around it
+// is. If nothing else is using the keyboard, pass the key on and give the game focus.
+function onKeydown(event: KeyboardEvent) {
+  const game = frame.value?.contentWindow
+  if (!game || document.activeElement !== document.body) return
+  if (event.key === 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return
+
+  focusGame()
+  const { key, code, shiftKey, repeat } = event
+  const copy = new KeyboardEvent('keydown', { key, code, shiftKey, repeat, cancelable: true })
+  if (!game.dispatchEvent(copy)) event.preventDefault()
+}
+
 // Listen while this component is on screen, and tidy up when it leaves,
 // otherwise each visit to a game would add another listener.
-onMounted(() => window.addEventListener('message', onMessage))
+onMounted(() => {
+  window.addEventListener('message', onMessage)
+  window.addEventListener('keydown', onKeydown)
+})
 onUnmounted(() => {
   window.removeEventListener('message', onMessage)
+  window.removeEventListener('keydown', onKeydown)
   clearTimeout(hideTimer)
 })
 </script>

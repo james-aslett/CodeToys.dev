@@ -16,7 +16,7 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@vue/repl'],
   },
-  // Score sync runs in the Worker, which `npm run dev` starts alongside the site
+  // Score sync runs in the Worker, which `npm run dev:sync` starts alongside the site
   server: {
     proxy: { '/api': 'http://localhost:8787' },
   },

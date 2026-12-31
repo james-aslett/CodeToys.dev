@@ -11,14 +11,15 @@ html,body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-fa
 body{position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 #wrap{height:100%;display:grid;place-items:center}
 #w{position:relative}
-canvas{display:block;border-radius:8px}
+canvas{display:block}
 .mute{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.3);border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
 .mus{right:54px}
 </style></head><body>
 <div id="wrap"><div id="w"><canvas id="c" width="360" height="640"></canvas><button class="mute mus" id="bm" aria-label="Toggle music">🎵</button><button class="mute" id="bs" aria-label="Toggle sound">🔊</button></div></div>
 <script src="../shared/game-title.js" data-game="yappy-nerd"></script>
+<script src="../shared/game-text.js"></script>
 <script>
-const cv=document.getElementById('c'),g=cv.getContext('2d'),wrap=document.getElementById('wrap');let W=360,H=640,GY=560;
+const cv=document.getElementById('c'),g=cv.getContext('2d'),wrap=document.getElementById('wrap');let W=360,H=640,GY=560,tall=true;
 let state='ready',dist=0,score=0,best=0,by=280,vy=0,pipes=[],spawn=0,deadT=0,last=0,t0=0;
 try{best=+localStorage.getItem('yn_best')||0}catch(e){}
 // ---------- audio ----------
@@ -81,9 +82,9 @@ g.fillStyle='#b5652f';g.fillRect(x+108,448,16,22);g.fillStyle='#3f9a4a';g.beginP
 g.fillStyle='#4b5470';g.fillRect(0,GY,W,H-GY);g.fillStyle='#5d6788';tile(1,40,x=>g.fillRect(x,GY,20,H-GY));g.fillStyle='#2e354a';g.fillRect(0,GY,W,6)}
 function pillar(p){const x=p.x,w=56;
 const draw=(y0,y1,capY)=>{g.fillStyle='#1c2433';g.fillRect(x,y0,w,y1-y0);g.strokeStyle='#4be38a';g.lineWidth=2;g.strokeRect(x,y0,w,y1-y0);
-g.save();g.beginPath();g.rect(x+2,y0,w-4,y1-y0);g.clip();g.font='bold 11px monospace';g.textBaseline='top';
+g.save();g.beginPath();g.rect(x+2,y0,w-4,y1-y0);g.clip();g.font='bold 11px monospace';g.textAlign='left';g.textBaseline='top';
 for(let y=y0+4,i=0;y<y1;y+=16,i++){const s=SN[(p.seed+i*7+(y0>0?3:0))%SN.length];g.fillStyle=['#4be38a','#6ab7ff','#ffb454','#ff7ab6'][(i+p.seed)%4];g.fillText(s,x+5+(i%2)*4,y)}g.restore();
-g.fillStyle='#0f1520';g.fillRect(x-5,capY,w+10,22);g.strokeStyle='#4be38a';g.strokeRect(x-5,capY,w+10,22);g.fillStyle='#4be38a';g.font='bold 13px monospace';g.textBaseline='middle';g.fillText('</>',x+11,capY+12)};
+g.fillStyle='#0f1520';g.fillRect(x-5,capY,w+10,22);g.strokeStyle='#4be38a';g.strokeRect(x-5,capY,w+10,22);g.fillStyle='#4be38a';g.font='bold 13px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('</>',x+w/2,capY+12)};
 draw(0,p.top,p.top-22);draw(p.top+p.gap,GY,p.top+p.gap)}
 function nerd(x,y,a){g.save();g.translate(x,y);g.rotate(a);
 g.fillStyle='#3b6fd4';g.beginPath();g.ellipse(0,15,13,10,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(-4,8,8,6);g.fillStyle='#222';g.fillRect(5,12,3,9);
@@ -95,16 +96,19 @@ g.fillStyle='#e8b48c';g.beginPath();g.arc(0,0,3,0,7);g.fill();
 g.fillStyle='#fff';g.strokeStyle='#222';g.lineWidth=2;[-6,6].forEach(ex=>{g.beginPath();g.arc(ex,-3,5.5,0,7);g.fill();g.stroke();g.fillStyle='#222';g.beginPath();g.arc(ex+1,-3,1.8,0,7);g.fill();g.fillStyle='#fff'});
 g.beginPath();g.moveTo(-1,-3);g.lineTo(1,-3);g.stroke();g.beginPath();g.moveTo(-12,-4);g.lineTo(-14,-6);g.stroke();
 g.restore()}
-function txt(s,x,y,sz,col){g.font='bold '+sz+'px monospace';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#14202e';g.strokeText(s,x,y);g.fillStyle=col||'#fff';g.fillText(s,x,y)}
+function txt(s,x,y,sz,col){GameText.draw(g,s,x,y,{size:sz,fill:col||'#fff',edge:'#14202e'})}
 function draw(){bg();pipes.forEach(pillar);
 nerd(90,by,state==='dead'?1.2:Math.max(-.5,Math.min(1,vy/700)));
 if(state==='play')txt(score,W/2,90,52);
-if(state==='ready'){const oy=W===360?(H-640)/2:0;if(!GameTitle.draw(g,W/2,165+oy,210))txt('YAPPY NERD',W/2,170+oy,36,'#ffb454');txt('Tap to flap',W/2,370+oy,22);txt('Best '+best,W/2,405+oy,16,'#9fe8b8')}
-if(state==='dead'){const oy=W===360?(H-640)/2:0;g.fillStyle='rgba(10,15,25,.55)';g.fillRect(W/2-140,200+oy,280,190);txt('GAME OVER',W/2,250+oy,32,'#ff7a7a');txt('Score '+score,W/2,305+oy,24);txt('Best '+best,W/2,340+oy,20,'#9fe8b8');txt('Tap to retry',W/2,375+oy,16)}}
+if(state==='ready'){const oy=tall?(H-640)/2:0;if(!GameTitle.draw(g,W/2,165+oy,210))txt('YAPPY NERD',W/2,170+oy,36,'#ffb454');txt('Tap to flap',W/2,370+oy,22);txt('Best '+best,W/2,405+oy,16,'#9fe8b8')}
+if(state==='dead'){const oy=tall?(H-640)/2:0;g.fillStyle='rgba(10,15,25,.85)';g.fillRect(W/2-140,200+oy,280,190);txt('GAME OVER',W/2,250+oy,32,'#ff7a7a');txt('Score '+score,W/2,305+oy,24);txt('Best '+best,W/2,340+oy,20,'#9fe8b8');txt('Tap to retry',W/2,375+oy,16)}}
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
 let visB=1e9;function setVH(){const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(Math.min(h,visB))+'px')}
-function fit(){setVH();const p=matchMedia('(pointer:coarse)').matches||innerHeight>=innerWidth,nw=p?360:960,cw=wrap.clientWidth||1,ch=wrap.clientHeight||1,nh=p?Math.max(560,Math.min(900,Math.round(360*ch/cw))):540;if(nw!==W||(nh!==H&&state!=='play')){W=nw;H=nh;GY=p?H-80:460;state='ready';reset()}
-const s=Math.min(wrap.clientWidth/W,wrap.clientHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
+// Fill the screen. The view takes its shape, so a wider screen shows more of the office
+function fit(){setVH();const cw=wrap.clientWidth||1,ch=wrap.clientHeight||1;tall=ch>=cw;H=tall?Math.max(480,360*ch/cw):540;W=H*cw/ch;
+const oldGY=GY;GY=Math.round(H-80);
+if(GY!==oldGY){const k=(GY-290)/(oldGY-290);pipes.forEach(p=>p.top=70+(p.top-70)*k);by*=GY/oldGY} // keep a game in progress going
+cv.style.width=cw+'px';cv.style.height=ch+'px';
 const d=Math.min(devicePixelRatio||1,3),r=cv.getBoundingClientRect();cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);g.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
 fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 try{const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:1px;height:100%;opacity:0;pointer-events:none';document.body.appendChild(pr);const th=[];for(let i=0;i<=50;i++)th.push(i/50);new IntersectionObserver(es=>{const r=es[es.length-1].intersectionRect;if(r.height>0&&r.top<=1){const b=Math.round(r.bottom);if(b!==visB){visB=b;fit()}}},{threshold:th}).observe(pr)}catch(e){}if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);

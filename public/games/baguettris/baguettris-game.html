@@ -15,12 +15,13 @@ body{margin:0;position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing
 <button class="mute mus" id="bm" aria-label="Toggle music">🎵</button>
 <button class="mute" id="bs" aria-label="Toggle sound">🔊</button>
 <script src="../shared/game-title.js" data-game="baguettris"></script>
+<script src="../shared/game-text.js"></script>
 <script>
 (()=>{
 const cv=document.getElementById('c'),x=cv.getContext('2d'),COLS=10,ROWS=20;
 const TY='IOTSZJL',M={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1],[0,0,0]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
 const COL={I:'#ecc16a',O:'#d9923a',T:'#c0732a',S:'#f4d58b',Z:'#a8601f',J:'#e2a24a',L:'#cf8a45'};
-const MONO='ui-monospace,Menlo,Consolas,monospace',touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 let pop=null,g,cur,nxt,bag=[],pid=0,score=0,lines=0,level=1,best=0,st='start',dropT=0,full=[],clearT=0,overAt=0,W,H,dpr,cell,bx,by,land;
 try{best=+localStorage.getItem('baguettris')||0}catch(_){}
 const save=()=>{try{localStorage.setItem('baguettris',best)}catch(_){}};
@@ -116,13 +117,13 @@ function dc(px,py,s,t,u,r,d,l,a){
 function drawM(m,ox,oy,s,t,a){m.forEach((row,r)=>row.forEach((v,c)=>{if(v)dc(ox+c*s,oy+r*s,s,t,m[r-1]?.[c],m[r][c+1],m[r+1]?.[c],m[r][c-1],a)}))}
 function pv(p,X,Y,s){let r0=9,r1=0,c0=9,c1=0;p.m.forEach((row,r)=>row.forEach((v,c)=>{if(v){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}}));
  drawM(p.m,X+(4*s-(c1-c0+1)*s)/2-c0*s,Y+(2.5*s-(r1-r0+1)*s)/2-r0*s,s,p.t,1)}
-const txt=(s,X,Y,z,col,al,f)=>{x.font=`${f||'800'} ${z}px ${MONO}`;x.fillStyle=col||'#fbe7b8';x.textAlign=al||'left';x.fillText(s,X,Y)};
+const txt=(s,X,Y,z,col,al)=>GameText.draw(x,s,X,Y,{size:z,fill:col||'#fbe7b8',align:al||'left'});
 const lab=(s,X,Y)=>txt(s,X,Y,11,'#b69a78'),val=(s,X,Y)=>txt(s,X,Y,22);
 function ov(title,lines_){
  const bw=cell*COLS,top=by+cell*5.5;x.fillStyle='rgba(12,7,20,.86)';path(bx,top,bx+bw,top+cell*8,16);x.fill();
- if(title!=='BAGUETTRIS'||!GameTitle.draw(x,bx+bw/2,top+cell*1.05,cell*7.4)){x.font=`italic 800 ${cell*1.18}px Georgia,serif`;x.fillStyle='#f1c875';x.textAlign='center';x.fillText(title,bx+bw/2,top+cell*1.7)}
+ if(title!=='BAGUETTRIS'||!GameTitle.draw(x,bx+bw/2,top+cell*1.05,cell*7.4))txt(title,bx+bw/2,top+cell*1.6,cell*1.3,'#f1c875','center');
  ['#2b4fa8','#f4efe6','#d23a3a'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(bx+bw/2-cell*1.5+i*cell,top+cell*2.0,cell,cell*.22)});
- lines_.forEach((s,i)=>txt(s,bx+bw/2,top+cell*3.4+i*cell*.82,Math.max(10,cell*.5),i===lines_.length-1?'#f1c875':'#d9c4a0','center','700'));
+ lines_.forEach((s,i)=>txt(s,bx+bw/2,top+cell*3.4+i*cell*.82,Math.max(10,cell*.5),i===lines_.length-1?'#f1c875':'#d9c4a0','center'));
 }
 function paris(ts){
  const th=land?H*.78:H*.6,cx=land?W*.84:W*.5,base=H-H*.06;
@@ -150,9 +151,9 @@ function draw(ts){
   full.forEach(r=>{x.fillStyle=`rgba(255,250,230,${.35+.45*Math.abs(Math.sin(clearT/45))})`;x.fillRect(bx,by+r*cell,bw,cell)});
   if(st==='play'&&cur){let gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;if(gy>cur.y)drawM(cur.m,bx+cur.x*cell,by+gy*cell,cell,cur.t,.22);drawM(cur.m,bx+cur.x*cell,by+cur.y*cell,cell,cur.t,1)}
  }
- if(pop){const a=(ts-pop.t)/1500;if(a<1){x.save();x.globalAlpha=1-a*a;x.font=`italic 800 ${cell*1.05}px Georgia,serif`;x.textAlign='center';x.lineWidth=cell*.18;x.lineJoin='round';x.strokeStyle='#3a1a08';const py=by+bh*.45-a*cell*3;x.strokeText(pop.s,bx+bw/2,py);x.fillStyle='#f6d98e';x.fillText(pop.s,bx+bw/2,py);x.restore()}else pop=null}
+ if(pop){const a=(ts-pop.t)/1500;if(a<1){x.save();x.globalAlpha=1-a*a;GameText.draw(x,pop.s,bx+bw/2,by+bh*.45-a*cell*3,{size:cell*1.15,fill:'#f6d98e',edge:'#3a1a08'});x.restore()}else pop=null}
  if(land){const L=20;lab('SCORE',L,by+14);val(score,L,by+40);lab('BEST',L,by+70);val(best,L,by+96);lab('LEVEL',L,by+126);val(level,L,by+152);lab('LINES',L,by+182);val(lines,L,by+208);
-  ['← → move','↑ rotate','↓ soft drop','Space drop'].forEach((s,i)=>txt(s,L,by+bh-66+i*20,13,'#8f7a5e','left','600'));
+  ['← → move','↑ rotate','↓ soft drop','Space drop'].forEach((s,i)=>txt(s,L,by+bh-66+i*20,13,'#8f7a5e','left'));
   const R=bx+bw+30;lab('NEXT',R,by+14);if(nxt)pv(nxt,R,by+26,Math.max(18,cell*.75))}
  else{lab('SCORE',12,22);val(score,12,46);lab('BEST',12,68);val(best,12,92);const nx=W*.36,lv=nx+84;
   lab('NEXT',nx,22);if(nxt)pv(nxt,nx,28,16);lab('LEVEL',lv,22);val(level,lv,46);lab('LINES',lv,68);val(lines,lv,92)}

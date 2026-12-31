@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import FeaturePage from '@/components/FeaturePage.vue'
-import meConfused from '@/assets/images/me-confused.png'
+import meConfused from '@/assets/images/me-confused.webp'
 </script>
 
 <style scoped>

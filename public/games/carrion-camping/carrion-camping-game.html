@@ -16,6 +16,7 @@ canvas{display:block;width:100%;height:100%}
 <button class="mute mus" id="bm" tabindex="-1" aria-label="Toggle music">🎵</button>
 <button class="mute" id="bs" tabindex="-1" aria-label="Toggle sound">🔊</button></div>
 <script src="../shared/game-title.js" data-game="carrion-camping"></script>
+<script src="../shared/game-text.js"></script>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),c=cv.getContext('2d'),R=Math.random,rr=(a,b)=>a+R()*(b-a);
 let W=360,H=640,S=1,dpr=1,px=180,py=470;
@@ -226,10 +227,7 @@ function update(dt){
 /* ---------- drawing ---------- */
 const BD={zebra:[9,16,'#ddd8c6',6,20,'#cfcab8'],ostrich:[10,12,'#2f2b2b',5,25,'#d9a39a'],monkey:[8,10,'#7a5230',8.5,12,'#6a4526'],crocodile:[8,20,'#55743a',7,21,'#4b6833'],hyena:[9,14,'#6f7a55',7,15,'#5d6847'],vulture:[6,10,'#4a4742',5,12,'#d49a9a'],boar:[12,15,'#5e5a44',8,17,'#4d4a38'],elephant:[28,36,'#74837a',18,38,'#6a7a70'],rhino:[25,33,'#7f857c',15,36,'#737a72'],hippo:[29,33,'#8a7a86',17,36,'#7d6d79'],lion:[17,27,'#a58444',13,29,'#8f6f3a']};
 function ell(x,y,a,b,col,rot){c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,rot||0,0,7);c.fill()}
-// Impact has one weight, and asking for bolder smears it. Devices without it need the heavy weight instead.
-c.font='40px monospace';const monoW=c.measureText('CAMPING').width;c.font='40px Impact,monospace';const HEAD=c.measureText('CAMPING').width==monoW?900:400;
-// Headlines are 20px and up; anything smaller uses a wider font that stays readable
-function txt(s,x,y,sz,col,al){const head=sz>=20;c.font=head?`${HEAD} ${sz}px Impact,"Arial Black",sans-serif`:`700 ${sz}px "Trebuchet MS",system-ui,sans-serif`;c.letterSpacing=head?sz*.03+'px':'0px';c.textAlign=al||'center';c.lineWidth=sz/6;c.strokeStyle='#150f06';c.lineJoin='round';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
+function txt(s,x,y,sz,col,al){GameText.draw(c,s,x,y,{size:sz,fill:col,edge:'#150f06',align:al})}
 function animal(k,s,a,fl){const[rx,ry,col,hr,hy,hc]=BD[k];c.save();c.scale(s,s);
  ell(3,4,rx+3,ry+3,'rgba(0,0,0,.25)');const wob=Math.sin(a*9)*3;
  if(k=='vulture'){for(const sd of[-1,1]){c.save();c.translate(sd*6,0);c.rotate(sd*(.5+Math.sin(a*12)*.4));ell(sd*14,0,16,6,'#3a3733');ell(sd*14,-1,16,3,'#555049');c.restore()}}
