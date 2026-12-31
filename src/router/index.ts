@@ -35,6 +35,12 @@ const router = createRouter({
       meta: { title: 'Learn While-U-Fun' },
     },
     {
+      path: '/sync',
+      name: 'sync',
+      component: () => import('../views/SyncView.vue'),
+      meta: { title: 'Sync scores' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       component: NotFound,
       meta: { title: 'Page not found' },

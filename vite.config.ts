@@ -16,6 +16,10 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@vue/repl'],
   },
+  // Score sync runs in the Worker, which `npm run dev` starts alongside the site
+  server: {
+    proxy: { '/api': 'http://localhost:8787' },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

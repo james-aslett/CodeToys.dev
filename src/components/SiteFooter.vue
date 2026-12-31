@@ -46,6 +46,11 @@
             browser data.
           </p>
           <p>
+            If you choose to sync your scores, they are also saved on our server under a random code,
+            with no name or email address. You can delete them at any time on the sync page, and they
+            are deleted automatically if nobody uses the code for a year.
+          </p>
+          <p>
             This site is hosted on Cloudflare, which may process standard technical request data to
             deliver and protect the site.
           </p>

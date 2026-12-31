@@ -46,3 +46,9 @@ npm run build
 ```sh
 npm run lint
 ```
+
+## Score sync
+
+Syncing scores between devices runs in a Cloudflare Worker (`worker/index.ts`), set up by `wrangler.jsonc`.
+
+`npm run dev` starts it alongside the site. Codes made locally only work locally.

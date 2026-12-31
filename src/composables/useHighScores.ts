@@ -46,6 +46,11 @@ export function useHighScores() {
     return mode ? saveIfBest(`${gamePath}:${mode}`, score, previousBest) : isGameBest
   }
 
-  // readonly stops components changing scores directly; they must use recordScore.
-  return { bests: readonly(bests), recordScore }
+  /** Takes in scores from elsewhere, such as another device, keeping the higher of each */
+  function mergeScores(scores: HighScores) {
+    for (const [key, score] of Object.entries(scores)) saveIfBest(key, score)
+  }
+
+  // readonly stops components changing scores directly; they must use the functions.
+  return { bests: readonly(bests), recordScore, mergeScores }
 }

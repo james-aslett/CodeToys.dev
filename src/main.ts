@@ -4,6 +4,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import { usePatternParallax } from './composables/usePatternParallax'
+import { startScoreSync } from './composables/useScoreSync'
 
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
@@ -17,3 +18,4 @@ app.use(router)
 app.mount('#app')
 
 usePatternParallax()
+startScoreSync()
