@@ -14,6 +14,7 @@ body{margin:0;position:fixed;left:0;right:0;top:0;height:var(--app-h);box-sizing
 <canvas id="c"></canvas>
 <button class="mute mus" id="bm" aria-label="Toggle music">🎵</button>
 <button class="mute" id="bs" aria-label="Toggle sound">🔊</button>
+<script src="../shared/game-title.js" data-game="baguettris"></script>
 <script>
 (()=>{
 const cv=document.getElementById('c'),x=cv.getContext('2d'),COLS=10,ROWS=20;
@@ -119,7 +120,7 @@ const txt=(s,X,Y,z,col,al,f)=>{x.font=`${f||'800'} ${z}px ${MONO}`;x.fillStyle=c
 const lab=(s,X,Y)=>txt(s,X,Y,11,'#b69a78'),val=(s,X,Y)=>txt(s,X,Y,22);
 function ov(title,lines_){
  const bw=cell*COLS,top=by+cell*5.5;x.fillStyle='rgba(12,7,20,.86)';path(bx,top,bx+bw,top+cell*8,16);x.fill();
- x.font=`italic 800 ${cell*1.18}px Georgia,serif`;x.fillStyle='#f1c875';x.textAlign='center';x.fillText(title,bx+bw/2,top+cell*1.7);
+ if(title!=='BAGUETTRIS'||!GameTitle.draw(x,bx+bw/2,top+cell*1.05,cell*7.4)){x.font=`italic 800 ${cell*1.18}px Georgia,serif`;x.fillStyle='#f1c875';x.textAlign='center';x.fillText(title,bx+bw/2,top+cell*1.7)}
  ['#2b4fa8','#f4efe6','#d23a3a'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(bx+bw/2-cell*1.5+i*cell,top+cell*2.0,cell,cell*.22)});
  lines_.forEach((s,i)=>txt(s,bx+bw/2,top+cell*3.4+i*cell*.82,Math.max(10,cell*.5),i===lines_.length-1?'#f1c875':'#d9c4a0','center','700'));
 }

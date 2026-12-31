@@ -1,6 +1,8 @@
 <template>
   <div class="patterned-page">
-    <div class="description">Have fun and learn something along the way!</div>
+    <h1 class="tagline">
+      Because gamified learning is <span class="crayon-yellow">fun learning!</span>
+    </h1>
     <div class="game-grid">
       <GameButton v-for="game in games" :key="game.to" v-bind="game" />
     </div>
@@ -17,12 +19,9 @@ const games = computed(() => gameButtons('learn-while-u-fun'))
 </script>
 
 <style scoped>
-.description {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--color-text, #555);
+.tagline {
   margin-top: 2rem;
-  text-align: center;
+  padding: 0 1rem;
 }
 
 .game-grid {

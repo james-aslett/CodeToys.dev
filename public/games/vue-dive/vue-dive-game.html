@@ -13,6 +13,7 @@
         --mut: #5a6f7c;
         --line: #cbdbe3;
         --acc: #0e7c9b;
+        --gold: #b87900;
         --accfg: #fff;
         --good: #1f8a57;
         --bad: #c2410c;
@@ -29,6 +30,7 @@
           --mut: #8fa9b8;
           --line: #1f3a4b;
           --acc: #38bdf8;
+          --gold: #ffb62e;
           --accfg: #04121b;
           --good: #5fd69b;
           --bad: #ff8a5c;
@@ -42,6 +44,7 @@
         --mut: #8fa9b8;
         --line: #1f3a4b;
         --acc: #38bdf8;
+        --gold: #ffb62e;
         --accfg: #04121b;
         --good: #5fd69b;
         --bad: #ff8a5c;
@@ -226,28 +229,6 @@
       p {
         margin: 0 0 12px;
         color: var(--mut);
-      }
-      .tiers {
-        display: grid;
-        gap: 6px;
-        margin: 0 0 14px;
-      }
-      .tr {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 6px 12px;
-        font-size: 0.92rem;
-      }
-      .tr i {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        margin-right: 10px;
-        display: inline-block;
       }
       button.go {
         background: var(--acc);
@@ -503,29 +484,56 @@
           transform: translateX(900px);
         }
       }
+      /* Home page: matches the menu in Vueting Range */
+      .home h1 {
+        font-size: 2rem;
+        line-height: 1.1;
+        margin: 8px 0 4px;
+      }
+      .home .intro {
+        margin: 0 0 18px;
+      }
+      .home .note {
+        margin: 12px 0 0;
+      }
       .modes {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 10px;
       }
       .mode {
-        margin-top: 0;
-        text-align: left;
         display: flex;
-        flex-direction: column;
-        gap: 2px;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
       }
-      .mode em {
+      .mode:hover,
+      .mode:focus-visible {
+        border-color: var(--acc);
+        outline: none;
+      }
+      .mode b {
         display: block;
-        font-style: normal;
-        font-weight: 700;
-        font-size: 0.8rem;
-        margin-top: 2px;
+        font-size: 1.05rem;
       }
       .mode span {
-        font-size: 0.78rem;
-        font-weight: 500;
-        opacity: 0.85;
+        color: var(--mut);
+        font-size: 0.88rem;
+      }
+      .mode em {
+        color: var(--gold);
+        font-style: normal;
+        font-weight: 700;
+        font-size: 0.9rem;
+        white-space: nowrap;
       }
       .bug {
         border: 1px solid var(--line);
@@ -674,6 +682,25 @@
         display: block;
         animation: hop 0.6s ease-in-out infinite;
       }
+      .legs path {
+        transform-box: fill-box;
+        transform-origin: 100% 0; /* the hip */
+        animation: paddle 0.36s ease-in-out infinite alternate;
+      }
+      .legs path:nth-child(2) {
+        animation-delay: -0.12s;
+      }
+      .legs path:nth-child(3) {
+        animation-delay: -0.24s;
+      }
+      @keyframes paddle {
+        from {
+          transform: rotate(-20deg);
+        }
+        to {
+          transform: rotate(20deg);
+        }
+      }
       @keyframes scut {
         to {
           transform: translateX(-760px);
@@ -738,6 +765,7 @@
   <body>
     <div id="app"></div>
     <script src="../shared/code-highlight.js"></script>
+    <script src="../shared/game-title.js" data-game="vue-dive"></script>
     <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.runtime.global.prod.js"></script>
     <script>
       const { createApp, h, ref, onBeforeUnmount } = Vue
@@ -1350,7 +1378,7 @@
       const ANG =
         '<svg viewBox="0 0 80 60" width="70"><path d="M10 40Q30 10 62 34Q40 56 10 40z" fill="#050f1c"/><circle cx="52" cy="32" r="3" fill="#fff"/><path d="M30 20Q30 4 46 6" stroke="#050f1c" fill="none" stroke-width="2"/><circle class="glow" cx="46" cy="6" r="5" fill="#fff59d"/></svg>'
       const OCT =
-        '<svg viewBox="0 0 90 84" width="84"><g class="tents" fill="none" stroke="#b24882" stroke-width="6" stroke-linecap="round"><path d="M28 44Q16 56 24 68Q28 76 18 80"/><path d="M36 46Q30 62 36 72Q40 78 34 82"/><path d="M45 47Q45 62 47 72"/><path d="M54 46Q60 62 54 72Q50 78 56 82"/><path d="M62 44Q74 56 66 68Q62 76 72 80"/></g><ellipse cx="45" cy="28" rx="25" ry="23" fill="#d05a96"/><ellipse cx="38" cy="19" rx="9" ry="5" fill="#e98ab8" opacity=".6"/><circle cx="36" cy="34" r="6" fill="#fff"/><circle cx="54" cy="34" r="6" fill="#fff"/><circle cx="37" cy="35" r="3" fill="#1a0b14"/><circle cx="55" cy="35" r="3" fill="#1a0b14"/></svg>'
+        '<svg viewBox="0 0 90 92" width="84"><g class="tents" fill="none" stroke="#b24882" stroke-width="6" stroke-linecap="round"><path d="M28 44Q16 56 24 68Q28 76 18 80"/><path d="M36 46Q30 62 36 72Q40 78 34 82"/><path d="M45 47Q45 62 47 72"/><path d="M54 46Q60 62 54 72Q50 78 56 82"/><path d="M62 44Q74 56 66 68Q62 76 72 80"/></g><ellipse cx="45" cy="28" rx="25" ry="23" fill="#d05a96"/><ellipse cx="38" cy="19" rx="9" ry="5" fill="#e98ab8" opacity=".6"/><circle cx="36" cy="34" r="6" fill="#fff"/><circle cx="54" cy="34" r="6" fill="#fff"/><circle cx="37" cy="35" r="3" fill="#1a0b14"/><circle cx="55" cy="35" r="3" fill="#1a0b14"/></svg>'
       const JEL =
         '<svg viewBox="0 0 40 56" width="36"><path class="glow" d="M4 24Q4 4 20 4Q36 4 36 24Z" fill="#c4a1ff"/><path d="M10 26Q8 40 12 52M18 26Q20 42 16 54M26 26Q24 40 28 52M32 26Q34 38 30 50" stroke="#c4a1ff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>'
       const WHL =
@@ -1365,7 +1393,7 @@
         [0, 'Sunlight zone'],
       ]
       const SHR =
-        '<svg viewBox="-2 -2 46 30" width="36"><path d="M5 10Q0 4 3 0M7 11Q4 6 8 2" stroke="#ff9a76" fill="none" stroke-width="1" stroke-linecap="round"/><path d="M10 14Q12 4 26 4Q38 5 38 15Q38 21 32 22L30 18Q34 17 33 14Q32 9 26 9Q18 9 16 15Z" fill="#ff9a76"/><path d="M10 14L3 12L12 10Z" fill="#ff9a76"/><path d="M32 22L40 25L37 18Z" fill="#ff7a52"/><path d="M16 16L14 22M20 17L19 23M24 17L24 23" stroke="#ff7a52" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="10.5" r="1.5" fill="#1a0b14"/></svg>'
+        '<svg viewBox="-2 -2 46 30" width="36"><path d="M5 10Q0 4 3 0M7 11Q4 6 8 2" stroke="#ff9a76" fill="none" stroke-width="1" stroke-linecap="round"/><g class="legs" stroke="#ff7a52" stroke-width="1.5" stroke-linecap="round"><path d="M17 12L15 20.5"/><path d="M21.5 9L20.5 20"/><path d="M26 8L26 19"/></g><path d="M10 14Q12 4 26 4Q38 5 38 15Q38 21 32 22L30 18Q34 17 33 14Q32 9 26 9Q18 9 16 15Z" fill="#ff9a76"/><path d="M10 14L3 12L12 10Z" fill="#ff9a76"/><path d="M32 22L40 25L37 18Z" fill="#ff7a52"/><circle cx="13" cy="10.5" r="1.5" fill="#1a0b14"/></svg>'
       const TIERS = [
         { n: 'Easy', pts: 40, c: '#38bdf8' },
         { n: 'Medium', pts: 70, c: '#a78bfa' },
@@ -1847,25 +1875,16 @@
             if (ph.value === 'intro') {
               body = e(
                 'div',
-                { class: 'panel' },
-                e('h1', null, 'Vue Dive'),
+                { class: 'panel home' },
                 e(
-                  'p',
-                  null,
-
-                  'The more Vue.js questions you answer correctly, the deeper you sink!',
+                  'h1',
+                  { key: 'title', onVnodeMounted: (v) => GameTitle.heading(v.el, 230) },
+                  'Vue Dive',
                 ),
                 e(
-                  'div',
-                  { class: 'tiers' },
-                  ...TIERS.map((t) =>
-                    e(
-                      'div',
-                      { class: 'tr' },
-                      e('span', null, e('i', { style: { background: t.c } }), t.n),
-                      e('b', null, t.pts + ' pts'),
-                    ),
-                  ),
+                  'p',
+                  { class: 'intro' },
+                  'The more Vue.js questions you answer correctly, the deeper you sink!',
                 ),
                 e(
                   'div',
@@ -1873,19 +1892,22 @@
                   ...MODES.map(([m, n, s]) =>
                     e(
                       'button',
-                      { class: 'go mode', onClick: () => start(m) },
-                      e('b', null, n),
-                      e('span', null, s),
-                      modeBests.value[m]
-                        ? e('em', null, 'Best ' + modeBests.value[m].toLocaleString() + ' m')
-                        : null,
+                      { class: 'mode', onClick: () => start(m) },
+                      e('div', null, e('b', null, n), e('span', null, s)),
+                      e(
+                        'em',
+                        null,
+                        modeBests.value[m]
+                          ? 'Best ' + modeBests.value[m].toLocaleString() + ' m'
+                          : 'New',
+                      ),
                     ),
                   ),
                 ),
                 weakest().length
                   ? e(
                       'p',
-                      { style: { marginTop: '12px' } },
+                      { class: 'note' },
                       'Weakest topics: ' +
                         weakest()
                           .map(([t, v]) => t + ' ' + Math.round((v[0] / v[1]) * 100) + '%')
@@ -1895,7 +1917,7 @@
                 best.value
                   ? e(
                       'p',
-                      { style: { marginTop: '12px' } },
+                      { class: 'note' },
                       'Deepest dive: ' + best.value.toLocaleString() + ' m',
                     )
                   : null,

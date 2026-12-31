@@ -15,6 +15,7 @@ canvas{display:block;width:100%;height:100%}
 <div id="w"><canvas id="c"></canvas>
 <button class="mute mus" id="bm" tabindex="-1" aria-label="Toggle music">🎵</button>
 <button class="mute" id="bs" tabindex="-1" aria-label="Toggle sound">🔊</button></div>
+<script src="../shared/game-title.js" data-game="carrion-camping"></script>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),c=cv.getContext('2d'),R=Math.random,rr=(a,b)=>a+R()*(b-a);
 let W=360,H=640,S=1,dpr=1,px=180,py=470;
@@ -28,8 +29,16 @@ function initAudio(){if(AC){AC.resume();return}
  nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=R()*2-1;nt=AC.currentTime+.1}
 function tone(f,t,dur,type,vol,dest,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02)}
 function noise(t,dur,vol,dest,fc){const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=fc;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur)}
+// The tent zip: hiss chopped up by the passing teeth, which get faster and higher as it's pulled, then the click of it stopping
+function zip(t,dur){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),teeth=AC.createOscillator(),chop=AC.createGain(),g=AC.createGain();
+ s.buffer=nb;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(1300,t);f.frequency.exponentialRampToValueAtTime(4800,t+dur);
+ teeth.type='square';teeth.frequency.setValueAtTime(38,t);teeth.frequency.exponentialRampToValueAtTime(130,t+dur);chop.gain.value=.5;teeth.connect(chop.gain);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.04);g.gain.linearRampToValueAtTime(.42,t+dur*.85);g.gain.linearRampToValueAtTime(0,t+dur);
+ s.connect(f);f.connect(chop);chop.connect(g);g.connect(sg);s.start(t);teeth.start(t);s.stop(t+dur);teeth.stop(t+dur);
+ noise(t+dur,.03,.14,sg,2500)}
 function sfx(n){if(!AC||!sfxOn)return;const t=AC.currentTime;
  if(n=='shoot'){tone(1100,t,.07,'square',.07,sg,220);noise(t,.05,.12,sg,2500)}
+ else if(n=='zip'){zipAt=t+ZIP_WAIT;zip(zipAt,ZIP_TIME)}
  else if(n=='jam')noise(t,.03,.1,sg,3000);
  else if(n=='miss'){tone(190,t,.12,'triangle',.22,sg,90);noise(t,.08,.08,sg,900)}
  else if(n=='hit')noise(t,.06,.15,sg,1200);
@@ -71,41 +80,41 @@ function sched(){const sd=60/(108+Math.min(d*2,20))/4,f=m=>440*2**((m-69)/12);
 function soft(q,t,dur){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=q;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.04);g.gain.setValueAtTime(.1,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);g.connect(mg);o.start(t);o.stop(t+dur+.02)}
 /* ---------- release on the beat ----------
- The music stops for up to two bars of drums. A cymbal in bar one lands where the release is due in bar two, so
- listening gives it away. The bomb takes four beats to roll along the track and reaches the line on the release. */
-const _='--------------------------------';
-// Sixteenths: r is the step to release on (bar two starts at 16), then k kick, s snare, h hat, t toms (L low, H high)
+ Once the bomb is set the track shows which beat to release on, then the music stops and the drums go straight into
+ the count. The bomb rolls along the track at four beats a length, so an early release starts it closer to the line. */
+const _='----------------';
+// One bar of sixteenths: r is the step to release on, then k kick, s snare, h hat, t toms (L low, H high)
 const DRUMS=[
  // on the 1 of the next bar
- {r:32,k:'x-----x-x-x-----x-----x-x-x-----',s:'----x-------x-------x-------x-xx',h:'x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-',t:_}, // rock
- {r:32,k:'x---x---x---x---x---x---x---x---',s:_,h:'x--x--x---x--x--x--x--x---x--x--',t:'--L-L-H---L-H-L---L-L-H-L-H-LLHH'}, // tribal
- {r:32,k:'x-x-------xx----x-x-------x-----',s:'----x--x-x--x-------x--x-x--xxxx',h:'x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-',t:_}, // breakbeat
- {r:32,k:'x-x-----x-x-----x-x-----x-x-----',s:'----x-------x-------x-------x---',h:_,t:'----------------------------HHLL'}, // stomp and clap
- {r:32,k:'x---x---x---x---x---x---x---x---',s:'x-xxx-x-x-xxx-x-x-xxx-x-xxxxxxxx',h:_,t:_}, // march
+ {r:16,k:'x-----x-x-x-----',s:'----x-------x-xx',h:'x-x-x-x-x-x-x-x-',t:_}, // rock
+ {r:16,k:'x---x---x---x---',s:_,h:'x--x--x---x--x--',t:'--L-L-H-L-H-LLHH'}, // tribal
+ {r:16,k:'x-x-------x-----',s:'----x--x-x--xxxx',h:'x-x-x-x-x-x-x-x-',t:_}, // breakbeat
+ {r:16,k:'x-x-----x-x-----',s:'----x-------x---',h:_,t:'------------HHLL'}, // stomp and clap
+ {r:16,k:'x---x---x---x---',s:'x-xxx-x-xxxxxxxx',h:_,t:_}, // march
  // on the 2 or the 3
- {r:20,k:'x-------x-x-----x---------------',s:'----x-------x-----xx------------',h:'x-x-x-x-x-x-x-x-x-x-------------',t:_}, // backbeat, on the 2
- {r:20,k:'x---x---x---x---x---------------',s:_,h:_,t:'L-LL----H-HH----L-LL------------'}, // gallop, on the 2
- {r:24,k:'--------x-----------------------',s:'---x--x----x--x----x--x---------',h:'x-x-x-x-x-x-x-x-x-x-x-x---------',t:_}, // reggae, on the 3
- {r:24,k:'x-----x-x--x----x-----x---------',s:'----x--x----x--x----x--x--------',h:'x-xxx-x-x-xxx-x-x-xxx-x---------',t:_}, // funk, on the 3
+ {r:4,k:'x---------------',s:'--xx------------',h:'x-x-------------',t:_}, // backbeat, on the 2
+ {r:4,k:'x---------------',s:_,h:_,t:'L-LL------------'}, // gallop, on the 2
+ {r:8,k:_,s:'---x--x---------',h:'x-x-x-x---------',t:_}, // reggae, on the 3
+ {r:8,k:'x-----x---------',s:'----x--x--------',h:'x-xxx-x---------',t:_}, // funk, on the 3
  // on an offbeat
- {r:22,k:'x---x---x---x---x---x-----------',s:_,h:'--x---x---x---x---x-------------',t:_}, // ska, after the 2
- {r:26,k:'x-----x---x-----x-----x---------',s:'x--x--x---x-x---x--x--x---------',h:_,t:'--------------HH--------L-------'}, // clave, after the 3
- {r:30,k:'x-----x-x-----x-x-----x-x-------',s:'----x-------x-------x-------x---',h:'x-x-x-x-x-x-x-x-x-x-x-x-x-x-x---',t:_}];// pushed rock, after the 4
+ {r:6,k:'x---x-----------',s:_,h:'--x-------------',t:_}, // ska, after the 2
+ {r:10,k:'x-----x---------',s:'x--x--x---------',h:_,t:'--------L-------'}, // clave, after the 3
+ {r:14,k:'x-----x-x-------',s:'----x-------x---',h:'x-x-x-x-x-x-x---',t:_}];// pushed rock, after the 4
 // The first zombie keeps to the 1. The 2 and 3 join after 20 seconds of play, and the offbeats after 40
-const drumOpen=p=>p.r==32||(p.r%4?d>=1:d>=.5);
-const releaseName=r=>r==32?'the next 1':(r%4?'the & after ':'the ')+(1+((r-16)>>2));
+const drumOpen=p=>p.r==16||(p.r%4?d>=1:d>=.5);
+const releaseName=r=>r==16?'the next 1':(r%4?'the & after ':'the ')+(1+(r>>2));
 const PERFECT=.07; // seconds either side of the beat
 let lastDrum=-1,rhyOn=false,rg=null;
-function startRhythm(b){const beat=60/Math.min(140,104+d*4);open=DRUMS.filter((p,n)=>n!=lastDrum&&drumOpen(p)),p=open[Math.floor(R()*open.length)];lastDrum=DRUMS.indexOf(p);
- b.ph='ready';b.tt=0;b.beat=beat;b.r=p.r;b.hit=beat*p.r/4;b.ok=Math.max(.13,.2-d*.008);b.clk=-.12;
+function pickDrum(b){const beat=60/Math.min(140,104+d*4),open=DRUMS.filter((p,n)=>n!=lastDrum&&drumOpen(p)),p=open[Math.floor(R()*open.length)];lastDrum=DRUMS.indexOf(p);
+ b.drum=p;b.beat=beat;b.r=p.r;b.hit=beat*p.r/4;b.ok=Math.max(.13,.2-d*.008);b.clk=-.12}
+function startRhythm(b){const p=b.drum,beat=b.beat;b.ph='ready';b.tt=0;
  if(!AC)return;b.t0=AC.currentTime+.12;rg=AC.createGain();rg.gain.value=.75;rg.connect(sg);const q=beat/4;
- noise(b.t0+(p.r-16)*q,.35,.16,rg,3500); // where the release will be
  for(let i=0;i<p.r;i++){const t=b.t0+i*q;
   if(p.k[i]=='x')tone(150,t,.17,'sine',.8,rg,45);
   if(p.s[i]=='x'){noise(t,.13,.28,rg,1500);tone(190,t,.09,'triangle',.22,rg,130)}
   if(p.h[i]=='x')noise(t,.03,.1,rg,7000);
   if(p.t[i]!='-')tone(p.t[i]=='H'?240:150,t,.22,'sine',.5,rg,p.t[i]=='H'?160:90);
-  if(i>15&&i%4==0)tone(880,t,.05,'triangle',.3,rg)} // woodblock on each beat of bar two
+  if(i%4==0)tone(880,t,.05,'triangle',.3,rg)} // woodblock on each beat
  const t=b.t0+b.hit;tone(150,t,.2,'sine',.8,rg,40);noise(t,.5,.25,rg,3000)}
 // Seconds into the drums as the player hears them: the audio clock less the speaker delay, or frame time if there's no sound
 function rhythmClock(b,dt){b.clk+=dt;if(AC&&AC.state=='running'&&b.t0!=null)b.clk=AC.currentTime-b.t0-Math.min(.3,AC.outputLatency||0)}
@@ -118,7 +127,7 @@ $('bm').onclick=function(){initAudio();musicOn=!musicOn;setTog();this.blur()};
 $('bs').onclick=function(){initAudio();sfxOn=!sfxOn;sg.gain.value=sfxOn?.7:0;setTog();this.blur()};
 ['pointerdown','pointerup'].forEach(n=>document.querySelectorAll('.mute').forEach(b=>b.addEventListener(n,e=>e.stopPropagation())));
 /* ---------- state ---------- */
-let holdT=0,tr=[],pCamp=false,bz=null,bonus=0,st='menu',t=0,d=0,dist=0,kills=0,lives=3,en=[],bl=[],fx=[],dec=[],big=null,bigCD=5,spT=0,hold=false,pHold=false,gate=false,dk=0,inv=0,shT=0,ph=0,shake=0,flash=0,lock=0,best=0,sp=0,decAcc=0,soff=0,muz=0,tm=0,note=null,miss=null;
+let holdT=0,tr=[],pCamp=false,bz=null,bonus=0,st='menu',t=0,d=0,dist=0,kills=0,lives=3,en=[],bl=[],fx=[],dec=[],big=null,bigCD=5,spT=0,hold=false,gate=false,dk=0,inv=0,shT=0,ph=0,shake=0,flash=0,lock=0,best=0,sp=0,decAcc=0,soff=0,muz=0,tm=0,note=null,miss=null,tent=null;
 try{best=+localStorage.getItem('cc_best')||0}catch(e){}
 const touch=matchMedia('(pointer:coarse)').matches,ptrs=new Set();let key=false;
 const w=$('w');
@@ -129,15 +138,26 @@ addEventListener('keyup',e=>{if(e.code=='Space'){e.preventDefault();key=false}})
 addEventListener('blur',()=>{ptrs.clear();key=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 function mkDec(y){const r=R();let k=r<.5?0:r<.62?1:r<.72?2:r<.8?3:4,x=rr(0,W);if(k==2)x=R()<.5?rr(0,50):rr(W-50,W);return{x,y,k,a:rr(0,6)}}
-function start(){st='play';tod=0;note=miss=null;jam=0;t=d=dist=kills=bonus=0;bz=null;tr=[];pCamp=false;lives=3;en=[];bl=[];fx=[];big=null;bigCD=4.5;spT=1;dk=0;inv=1;gate=true;dec=[];for(let i=0,n=Math.round(24*W/360);i<n;i++)dec.push(mkDec(rr(-20,H)));if(AC){nt=AC.currentTime+.1;stp=0}}
+function start(){st='play';tod=0;joined=0;note=miss=null;jam=0;t=d=dist=kills=bonus=0;bz=null;tr=[];pCamp=false;lives=3;en=[];bl=[];fx=[];big=null;bigCD=4.5;spT=1;dk=0;inv=0;gate=true;tent=0;dec=[];for(let i=0,n=Math.round(24*W/360);i<n;i++)dec.push(mkDec(rr(-20,H)));dec=dec.filter(o=>Math.abs(o.x-px)>95||Math.abs(o.y-py)>110);if(AC){nt=AC.currentTime+ZIP_WAIT+ZIP_TIME+.1;stp=0}unzip=walk=0;zipAt=null;sfx('zip')}
 function hurt(f){if((inv>0&&!f)||st!='play')return;lives--;inv=2.2;shake=.5;flash=1;sfx('hurt');burst(px,py,18,'#c22');if(lives<=0)over()}
 function over(){st='over';lock=.8;big=null;const s=score();parent.postMessage({type:'codetoys:score',score:s},location.origin);if(s>best){best=s;try{localStorage.setItem('cc_best',best)}catch(e){}}sfx('over')}
 const score=()=>Math.floor(dist)+kills*10+bonus;
 function burst(x,y,n,col){for(let i=0;i<n;i++){const a=rr(0,6.3),v=rr(30,160);fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rr(.3,.7),s:rr(1.5,4),c:R()<.5?col:'#9bbf3a'})}}
-function spawnEn(){const r=R(),bc=Math.min(.12+d*.04,.4),vc=.22;let e;
- if(r<bc)e={k:'boar',hp:Math.min(3,2+Math.floor(d/3)),spd:Math.min(40+d*3,90),r:15,pts:25,s:1};
- else if(r<bc+vc)e={k:'vulture',hp:1,spd:Math.min(90+d*5,170),r:11,pts:15,s:1};
- else e={k:'hyena',hp:1,spd:Math.min(55+d*5,130),r:12,pts:10,s:1};
+// One-shot zombies: from is how many times the time of day has changed when they join (every TOD_POINTS), spd and up the
+// speed and how it grows with difficulty to max, r the size, and n how often they turn up next to the others. Boars are separate as they take several shots.
+const KINDS={
+ hyena:{from:0,spd:55,up:5,max:130,r:12,n:2},
+ vulture:{from:0,spd:90,up:5,max:170,r:11,n:1},
+ zebra:{from:1,spd:75,up:5,max:140,r:13,n:1},    // gallops in bursts
+ ostrich:{from:2,spd:140,up:5,max:200,r:12,n:1}, // sprints straight down
+ monkey:{from:3,spd:50,up:4,max:100,r:12,n:1},    // swings from side to side
+ crocodile:{from:4,spd:25,up:3,max:60,r:14,n:1}}; // creeps, then lunges
+const LUNGE=210; // how close a crocodile gets before it lunges
+let joined=0; // the last time of day whose new zombie has been sent out
+function spawnEn(){const day=Math.floor(score()/TOD_POINTS),fresh=day>joined&&Object.keys(KINDS).find(k=>KINDS[k].from==day);joined=day;let e;
+ if(!fresh&&R()<Math.min(.12+d*.04,.4))e={k:'boar',hp:Math.min(3,2+Math.floor(d/3)),spd:Math.min(40+d*3,90),r:15};
+ else{const pool=Object.keys(KINDS).flatMap(k=>day>=KINDS[k].from?Array(KINDS[k].n).fill(k):[]),k=fresh||pool[Math.floor(R()*pool.length)],q=KINDS[k];
+  e={k,hp:1,spd:Math.min(q.spd+d*q.up,q.max),r:q.r}}
  e.x=rr(20,W-20);e.y=-30;e.f=0;e.ph=rr(0,6);en.push(e)}
 function spawnBig(){holdT=0;big={k:['elephant','rhino','hippo','lion'][Math.floor(R()*4)],ph:'warn',x:W/2+rr(-60,60),y:-100,tt:0,win:Math.max(.45,.8-d*.05),dur:.7,dir:R()<.5?-1:1};sfx('roar');sfx('warn')}
 // Shots only reach zombies on the side that was tapped: -1 left, 1 right, 0 either (the spacebar has no side).
@@ -152,14 +172,16 @@ function shoot(side,tx,ty){if(st!='play'||(big&&big.ph!='leave'))return;if(jam>0
  tr.push({x1,y1,x2:e.x,y2:e.y,t:.1});e.hp--;e.f=.1;sfx('hit');burst(e.x,e.y,4,'#7a1f2b');
  if(e.hp<=0){kills++;burst(e.x,e.y,14,'#7a1f2b');en.splice(en.indexOf(e),1);sfx('kill')}}
 const say=(s,col)=>{note={s,col,t:1.3}};
-function bombEarly(b){bz={x:px,y:py,t:0};sfx('boom');hurt(true);b.ph='leave';b.tt=0;b.dir=b.x<px?-1:1}
-function bombBlast(b,pts){bz={x:b.x,y:b.y,t:0};sfx('boom');excellent(.55);burst(b.x,b.y,50,'#c22');shake=.7;bonus+=pts;for(let i=en.length-1;i>=0;i--){const e=en[i];if(Math.hypot(e.x-px,e.y-py)<260){kills++;burst(e.x,e.y,10,'#7a1f2b');en.splice(i,1)}}big=null;bigCD=Math.max(3,8-d*.6)}
+// A bomb clears the screen however it goes off, but only a good release scores the zombies
+function clearEn(scored){for(const e of en)burst(e.x,e.y,10,'#7a1f2b');if(scored)kills+=en.length;en=[]}
+function bombEarly(b){clearEn(false);bz={x:px,y:py,t:0};sfx('boom');hurt(true);b.ph='leave';b.tt=0;b.dir=b.x<px?-1:1}
+function bombBlast(b,pts){bz={x:b.x,y:b.y,t:0};sfx('boom');excellent(.55);burst(b.x,b.y,50,'#c22');shake=.7;bonus+=pts;clearEn(true);big=null;bigCD=Math.max(3,8-d*.6)}
 /* ---------- update ---------- */
 function update(dt){
  px=W/2;py=H*.74;tm+=dt;lock=Math.max(0,lock-dt);shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt*2);muz=Math.max(0,muz-dt);if(bz){bz.t+=dt;if(bz.t>.6)bz=null}for(const q of tr)q.t-=dt;tr=tr.filter(q=>q.t>0);
  const raw=ptrs.size>0||key;if(!raw)gate=false;holdT=raw&&!gate?holdT+dt:0;hold=raw&&!gate&&st=='play'&&holdT>=.12;
- const rel=pHold&&!hold,camp=hold&&!!big&&big.ph!='leave';if(camp&&!pCamp)sfx('duck');else if(pCamp&&!camp)inv=Math.max(inv,.7);pCamp=camp;pHold=hold;
- if(st=='play'){moveSky(dt);t+=dt;d=t/40;dk+=((camp?1:0)-dk)*Math.min(1,dt*10);inv=Math.max(0,inv-dt);sp=135*(1-dk)}
+ const camp=hold&&!!big&&big.ph!='leave';if(camp&&!pCamp)sfx('duck');else if(pCamp&&!camp)inv=Math.max(inv,.7);pCamp=camp;
+ if(st=='play'){moveSky(dt);t+=dt;d=t/40;dk+=((camp?1:0)-dk)*Math.min(1,dt*10);inv=Math.max(0,inv-dt);if(tent!=null)moveZip();if(unzip==1)walk+=dt;sp=135*(1-dk)*Math.max(0,Math.min(1,(walk-.05)/.5));if(tent!=null){if((tent+=sp*dt)>H-py+90)tent=null}}
  else{dk*=.9;sp=st=='menu'?60:25}
  dist+=st=='play'?sp*dt/12:0;soff+=sp*dt;ph+=sp*dt/14;
  for(let i=dec.length-1;i>=0;i--){dec[i].y+=sp*dt;if(dec[i].y>H+50)dec.splice(i,1)}
@@ -173,7 +195,8 @@ function update(dt){
  if(!big){bigCD-=dt;if(bigCD<=0)spawnBig()}
  else{const b=big;b.tt+=dt;
   if(b.ph=='warn'){const p=Math.min(1,b.tt/b.win),e=1-(1-p)*(1-p);b.y=-100+(py-130+100)*e;
-   if(rel)bombEarly(b);else if(b.tt>=b.win){if(hold){b.ph='danger';b.tt=0;sfx('safe')}else{hurt(true);b.ph='leave';b.tt=0;b.dir=b.x<W/2?-1:1}}}
+   // Letting go here is free, as it may be the end of a shot. What counts is holding when time runs out, and a press just before that still gets to count
+   if(b.tt>=b.win){if(hold){b.ph='danger';b.tt=0;pickDrum(b);sfx('safe')}else if(!holdT){hurt(true);b.ph='leave';b.tt=0;b.dir=b.x<W/2?-1:1}}}
   else if(b.ph=='danger'||b.ph=='ready'){b.x+=(px+Math.sin(tm*3)*70-b.x)*Math.min(1,dt*6);b.y=py-130+(b.ph=='ready'?-Math.abs(Math.cos(Math.PI*b.clk/b.beat))*12:Math.sin(tm*5)*8);
    if(b.ph=='danger'){if(!hold)bombEarly(b);else if(b.tt>=b.dur)startRhythm(b)}
    else{rhythmClock(b,dt);const off=b.clk-b.hit;
@@ -185,7 +208,12 @@ function update(dt){
  if(!(big&&(big.ph=='danger'||big.ph=='ready'))){spT-=dt;if(spT<=0){spT=Math.max(.5,1.2/(1+d*.3));spawnEn();if(d>3&&R()<.3)spawnEn();if(d>6&&R()<.3)spawnEn()}}
  /* enemies */
  for(let i=en.length-1;i>=0;i--){const e=en[i];e.f=Math.max(0,e.f-dt);
-  if(dk<.5)e.y+=(sp+e.spd)*dt;const dx=dk<.5?px-e.x:0;e.x+=Math.sign(dx)*Math.min(Math.abs(dx),e.k=='vulture'?70:45)*dt;if(e.k=='vulture'&&dk<.5)e.x+=Math.cos(tm*3+e.ph)*45*dt;
+  if(dk<.5){const dx=px-e.x,turn=e.k=='vulture'?70:e.k=='ostrich'?30:45;let v=e.spd;
+   if(e.k=='zebra')v*=1+.9*Math.sin(tm*5+e.ph);
+   if(e.k=='crocodile'&&py-e.y<LUNGE)v+=170;
+   e.y+=(sp+v)*dt;e.x+=Math.sign(dx)*Math.min(Math.abs(dx),turn*dt);
+   if(e.k=='vulture')e.x+=Math.cos(tm*3+e.ph)*45*dt;
+   if(e.k=='monkey')e.x=Math.max(20,Math.min(W-20,e.x+Math.cos(tm*2.6+e.ph)*200*dt))}
   if(e.y>H+50){en.splice(i,1);continue}
   if(dk<.5&&Math.hypot(e.x-px,e.y-py)<e.r+12){burst(e.x,e.y,10,'#7a1f2b');en.splice(i,1);hurt()}}
  /* shooting */
@@ -196,7 +224,7 @@ function update(dt){
    if(e.hp<=0){kills++;burst(e.x,e.y,14,'#7a1f2b');en.splice(j,1);sfx('kill')}break}}
   if(gone)bl.splice(i,1)}}
 /* ---------- drawing ---------- */
-const BD={hyena:[9,14,'#6f7a55',7,15,'#5d6847'],vulture:[6,10,'#4a4742',5,12,'#d49a9a'],boar:[12,15,'#5e5a44',8,17,'#4d4a38'],elephant:[28,36,'#74837a',18,38,'#6a7a70'],rhino:[25,33,'#7f857c',15,36,'#737a72'],hippo:[29,33,'#8a7a86',17,36,'#7d6d79'],lion:[17,27,'#a58444',13,29,'#8f6f3a']};
+const BD={zebra:[9,16,'#ddd8c6',6,20,'#cfcab8'],ostrich:[10,12,'#2f2b2b',5,25,'#d9a39a'],monkey:[8,10,'#7a5230',8.5,12,'#6a4526'],crocodile:[8,20,'#55743a',7,21,'#4b6833'],hyena:[9,14,'#6f7a55',7,15,'#5d6847'],vulture:[6,10,'#4a4742',5,12,'#d49a9a'],boar:[12,15,'#5e5a44',8,17,'#4d4a38'],elephant:[28,36,'#74837a',18,38,'#6a7a70'],rhino:[25,33,'#7f857c',15,36,'#737a72'],hippo:[29,33,'#8a7a86',17,36,'#7d6d79'],lion:[17,27,'#a58444',13,29,'#8f6f3a']};
 function ell(x,y,a,b,col,rot){c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,rot||0,0,7);c.fill()}
 // Impact has one weight, and asking for bolder smears it. Devices without it need the heavy weight instead.
 c.font='40px monospace';const monoW=c.measureText('CAMPING').width;c.font='40px Impact,monospace';const HEAD=c.measureText('CAMPING').width==monoW?900:400;
@@ -207,20 +235,52 @@ function animal(k,s,a,fl){const[rx,ry,col,hr,hy,hc]=BD[k];c.save();c.scale(s,s);
  if(k=='vulture'){for(const sd of[-1,1]){c.save();c.translate(sd*6,0);c.rotate(sd*(.5+Math.sin(a*12)*.4));ell(sd*14,0,16,6,'#3a3733');ell(sd*14,-1,16,3,'#555049');c.restore()}}
  else for(const sx of[-1,1])for(const sy of[-1,1])ell(sx*rx*.7,sy*ry*.55+(sx*sy>0?wob:-wob),rx*.28,rx*.28,'#3f3b30');
  if(k=='lion')ell(0,-ry-6,3,10,'#7a5a2c');
+ if(k=='zebra')ell(wob*.5,-ry-5,2,8,'#222');
+ if(k=='ostrich')for(const sd of[-1,1])ell(sd*10,-3,5,11,'#1f1c1c',sd*(.35+Math.sin(a*14)*.15));
+ if(k=='monkey'){c.lineCap='round';c.strokeStyle='#6a4526';c.lineWidth=3;c.beginPath();c.moveTo(0,-ry);c.bezierCurveTo(wob*3,-ry-10,12+wob,-ry-14,9,-ry-22);c.stroke();
+  c.lineWidth=4.5;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*6,2);c.quadraticCurveTo(sd*17,4,sd*15,14+sd*wob*2);c.stroke()}}
+ if(k=='crocodile'){c.fillStyle='#4b6833';c.beginPath();c.moveTo(-6,-ry+6);c.quadraticCurveTo(-4+wob,-ry-10,wob*2.5,-ry-24);c.quadraticCurveTo(5+wob,-ry-10,6,-ry+6);c.fill()}
  ell(0,0,rx,ry,fl>0?'#fff':col);
  [[-.4,-.3,'#7a1f2b'],[.35,.1,'#9bbf3a'],[-.2,.5,'#7a1f2b'],[.4,-.5,'#9bbf3a']].forEach(([p,q,cl])=>ell(p*rx,q*ry,rx*.26,rx*.22,cl));
  if(rx>10){c.strokeStyle='#e9e2c9';c.lineWidth=1.6;for(let i=-1;i<2;i++){c.beginPath();c.ellipse(0,i*ry*.28,rx*.6,ry*.1,0,0,Math.PI);c.stroke()}}
  if(k=='lion')ell(0,hy,hr+9,hr+9,'#6b4a22');
+ if(k=='zebra'){c.strokeStyle='#26221f';c.lineWidth=2;for(let i=-2;i<3;i++){const w=rx*Math.sqrt(1-(i*.2)**2)*.92;c.beginPath();c.moveTo(-w,i*ry*.36);c.quadraticCurveTo(0,i*ry*.36+4,w,i*ry*.36);c.stroke()}}
+ if(k=='ostrich'){for(const sd of[-1,1])ell(sd*5,-ry+1,4,5,'#efe9da');c.lineCap='round';c.strokeStyle='#d9a39a';c.lineWidth=4.5;c.beginPath();c.moveTo(0,ry-3);c.quadraticCurveTo(wob,ry+5,0,hy);c.stroke()}
+ if(k=='monkey')for(const sd of[-1,1]){ell(sd*8.5,hy-1,4,4,'#6a4526');ell(sd*8.5,hy-1,2.2,2.2,'#c99a72')}
+ if(k=='crocodile'){for(let i=-3;i<3;i++)for(const sd of[-1,1])ell(sd*2.6,i*5.5,1.7,2.2,'#2f4420');
+  c.fillStyle='#f0ead2';for(const sd of[-1,1])for(let i=0;i<4;i++){c.beginPath();c.moveTo(sd*3,hy+5+i*4);c.lineTo(sd*7.5,hy+7+i*4);c.lineTo(sd*3,hy+9+i*4);c.fill()}ell(0,hy+11,4.8,12,'#4b6833')}
  if(k=='elephant')for(const sd of[-1,1]){ell(sd*(rx+4),hy-12,13,17,'#5d6d65',sd*.3);ell(sd*(rx+4),hy-12,7,11,'#a86a6a',sd*.3)}
  if(k=='hyena'||k=='boar'||k=='rhino'||k=='hippo')for(const sd of[-1,1])ell(sd*hr*.75,hy-hr*.6,hr*.35,hr*.35,hc);
  ell(0,hy,hr,hr*(k=='hippo'?.9:1),fl>0?'#fff':hc);
  if(k=='hippo')ell(0,hy+9,16,10,'#8f7f8b');
+ if(k=='zebra'){ell(0,hy+7,4.5,5,'#35302c');for(const sd of[-1,1])ell(sd*4.5,hy-5,2,4,'#cfcab8',sd*.4);ell(0,hy-5,1.8,5,'#222')}
+ if(k=='monkey')ell(0,hy+4,5.5,4,'#c99a72');
+ if(k=='ostrich'){c.fillStyle='#e0b030';c.beginPath();c.moveTo(-3,hy+3);c.lineTo(3,hy+3);c.lineTo(0,hy+12);c.fill()}
+ if(k=='crocodile')for(const sd of[-1,1])ell(sd*1.8,hy+20,1,1,'#1d2a14');
  if(k=='elephant'){c.lineCap='round';c.strokeStyle='#6a7a70';c.lineWidth=9;c.beginPath();c.moveTo(0,hy+hr-4);c.quadraticCurveTo(10,hy+hr+14,3,hy+hr+26+wob);c.stroke();c.strokeStyle='#f0ead2';c.lineWidth=3.5;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*9,hy+10);c.lineTo(sd*14,hy+hr+18);c.stroke()}}
  if(k=='rhino'){c.fillStyle='#e9e2c9';c.beginPath();c.moveTo(-5,hy+hr-3);c.lineTo(5,hy+hr-3);c.lineTo(0,hy+hr+17);c.fill()}
  if(k=='boar'){c.strokeStyle='#f0ead2';c.lineWidth=2.5;for(const sd of[-1,1]){c.beginPath();c.moveTo(sd*5,hy+5);c.lineTo(sd*8,hy+12);c.stroke()}}
  if(k=='vulture'){c.fillStyle='#e0b030';c.beginPath();c.moveTo(-3,hy+4);c.lineTo(3,hy+4);c.lineTo(0,hy+11);c.fill()}
  const ey=hy+hr*.15;for(const sd of[-1,1]){ell(sd*hr*.4,ey,hr*.2,hr*.2,'#ff3');ell(sd*hr*.4,ey,hr*.08,hr*.12,'#a00')}
  c.fillStyle='#111';for(let i=0;i<3;i++)c.fillRect(Math.cos(a*8+i*2.1)*(rx+6),Math.sin(a*9+i*2.1)*ry*.6,2,2);
+ c.restore()}
+/* The game opens with the explorer walking out of a tent. tent is how far behind it is, or null once it's off the screen.
+ The floor is drawn under the explorer and the canvas over the top. */
+const ZIP_WAIT=.05,ZIP_TIME=.5; // seconds before the zip starts, and how long it takes. The explorer walks out once it's open
+let unzip=0,zipAt=null,walk=0; // how far open the tent is, 0 to 1, when the zip sound starts on the audio clock, and seconds since it opened
+// Follow the sound as the player hears it, or the game clock if there's no sound or it's stuck
+function moveZip(){const s=t<1.5&&zipAt!=null&&AC.state=='running'?AC.currentTime-Math.min(.3,AC.outputLatency||0)-zipAt:t-ZIP_WAIT;unzip=Math.max(unzip,Math.min(1,s/ZIP_TIME))}
+function drawTent(top){if(tent==null||st!='play')return;const shake=unzip<1?Math.sin(t*45)*1.8:0;c.save();c.translate(px+shake,py+tent+4);
+ const poly=(col,...p)=>{c.fillStyle=col;c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill()};
+ if(!top){c.strokeStyle='#e9e2c9';c.lineWidth=1.5;for(const sd of[-1,1])for(const y of[-50,58]){c.beginPath();c.moveTo(sd*44,y);c.lineTo(sd*64,y+(y<0?-12:12));c.stroke();ell(sd*64,y+(y<0?-12:12),2.5,2.5,'#6b4a2a')}
+  poly('rgba(0,0,0,.25)',[-42,-50],[54,-50],[54,72],[-42,72]);poly('#2a1d12',[-44,-56],[44,-56],[44,60],[-44,60])}
+ else{const k=unzip,end=-22,y=-62+(end+62)*k; // y is the zip's slider, running from the front edge to the end of the zip
+  for(const [sd,side,flap] of [[-1,'#d9772f','#f0a35c'],[1,'#b85c22','#d98240']]){poly(side,[0,y],[sd*46*k,-62+2*k],[sd*46,-60],[sd*48,60],[0,66]);
+   poly(flap,[0,y],[sd*46*k,-60],[sd*34*k,-60+30*k],[sd*8*k,y+10*k])} // the flap, folding back
+  c.strokeStyle='rgba(60,25,8,.35)';c.lineWidth=1.5;for(const sd of[-1,1])for(const y of[0,32]){c.beginPath();c.moveTo(0,y);c.lineTo(sd*47,y-4);c.stroke()}
+  c.strokeStyle='#7a3a14';c.lineWidth=3;c.beginPath();c.moveTo(0,y);c.lineTo(0,66);c.stroke();
+  c.strokeStyle='#e9e2c9';c.lineWidth=3;c.setLineDash([1.5,1.5]);c.beginPath();c.moveTo(0,y);c.lineTo(0,end);c.stroke();c.setLineDash([]);ell(0,y+1,2.5,3.5,'#fff2c8'); // zip teeth and slider
+  poly('#8fae5a',[-34,10],[-18,8],[-17,23],[-33,25])} // a patch
  c.restore()}
 function player(){const k=1-.25*dk,bob=Math.sin(ph)*1.2*(1-dk);c.save();c.translate(px,py+bob);c.scale(k,k);
  if(inv>0&&Math.floor(tm*14)%2)c.globalAlpha=.45;
@@ -259,15 +319,15 @@ function tint(amt){if(tod==0)return;const fill=(op,v)=>{c.globalCompositeOperati
  if(amt==1&&sky.lamp>0){const g=c.createRadialGradient(px,py-20,10,px,py-20,170);g.addColorStop(0,`rgba(255,190,100,${sky.lamp})`);g.addColorStop(1,'rgba(255,190,100,0)');c.fillStyle=g;c.fillRect(-20,-20,W+40,H+40)}
  c.restore()}
 // The rhythm track: a tick for each beat, the line to release on, and the bomb rolling towards it
-function track(b){const tw=Math.min(W-40,320),x0=W/2-tw/2,y=H*.3+30,lx=x0+tw*.84,at=q=>x0+16+(lx-x0-16)*q,beats=b.clk/b.beat,end=b.r/4,go=beats>=end-4,bar2=beats>=4,pulse=Math.max(0,1-(((beats%1)+1)%1)*3);
+function track(b){const tw=Math.min(W-40,320),x0=W/2-tw/2,y=H*.3+30,lx=x0+tw*.84,at=q=>x0+16+(lx-x0-16)*q,beats=b.clk/b.beat,end=b.r/4,go=beats>=0,pulse=Math.max(0,1-(((beats%1)+1)%1)*3);
  c.fillStyle='rgba(20,14,6,.82)';c.beginPath();c.rect(x0,y-20,tw,40);c.fill();
  const z=(lx-x0-16)*b.ok/(b.beat*4);c.fillStyle='rgba(159,232,112,.3)';c.fillRect(lx-z,y-20,z*2,40);
- c.fillStyle='rgba(255,242,200,.3)';c.fillRect(x0+16,y-1,tw-32,2);for(let i=Math.ceil(end-4);i<end;i++)c.fillRect(at((i-end+4)/4)-1,y-9,2,18); // the beats
+ c.fillStyle='rgba(255,242,200,.3)';c.fillRect(x0+16,y-1,tw-32,2);for(let i=0;i<end;i++)c.fillRect(at((i-end+4)/4)-1,y-9,2,18); // the beats
  c.fillStyle='#ffd84a';c.fillRect(lx-2,y-26,4,52);
- const bx=Math.min(at(go?(beats-end+4)/4:0),x0+tw-12),r=11+pulse*3;ell(bx,y,r,r,'#1c1c1c');c.strokeStyle='#fff2c8';c.lineWidth=1.5;c.beginPath();c.arc(bx,y,r,0,7);c.stroke();ell(bx-3,y-4,3,2.5,'#777');
+ const bx=Math.min(at((Math.max(0,beats)-end+4)/4),x0+tw-12),r=11+pulse*3;ell(bx,y,r,r,'#1c1c1c');c.strokeStyle='#fff2c8';c.lineWidth=1.5;c.beginPath();c.arc(bx,y,r,0,7);c.stroke();ell(bx-3,y-4,3,2.5,'#777');
  c.strokeStyle='#caa24a';c.lineWidth=2;c.beginPath();c.moveTo(bx+5,y-r+2);c.lineTo(bx+10,y-r-5);c.stroke();ell(bx+10,y-r-5,2.5+pulse*2,2.5+pulse*2,'#ff7a2a');
  const half=(beats*2|0)%2&&b.r%4; // offbeat loops count the "&" between beats too
- if(beats>=end)txt('NOW!',W/2,H*.3-6,54,'#9fe870');else if(!bar2)txt('LISTEN...',W/2,H*.3-6,40,'#fff2c8');else txt(half?'&':String(1+Math.floor(beats)%4),W/2,H*.3-6,46+pulse*10,'#ffd84a');
+ if(beats>=end)txt('NOW!',W/2,H*.3-6,54,'#9fe870');else if(!go)txt('GET READY',W/2,H*.3-6,40,'#fff2c8');else txt(half?'&':String(1+Math.floor(beats)),W/2,H*.3-6,46+pulse*10,'#ffd84a');
  txt((go?'':'Keep holding. ')+'Release on '+releaseName(b.r),W/2,y+42,17,'#fff2c8')}
 function draw(){
  c.setTransform(S*dpr,0,0,S*dpr,0,0);
@@ -280,7 +340,7 @@ function draw(){
  tint(1);
  const all=en.slice().sort((a,b)=>a.y-b.y);
  for(const e of all){c.save();c.translate(e.x,e.y);animal(e.k,e.k=='boar'?1.1:1,tm+e.ph,e.f);c.restore()}
- player();
+ drawTent(false);player();drawTent(true);
  if(dk>.15){c.save();c.globalAlpha=Math.min(1,dk*1.2);c.lineCap='round';for(let i=0;i<16;i++){const a=i/16*6.28,r=17+(i%3)*4,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r*.8,sw=Math.sin(tm*3+i)*3;c.strokeStyle=i%2?'#4f7a2a':'#6f9a3a';c.lineWidth=3;c.beginPath();c.moveTo(x,y+6);c.lineTo(x+sw,y-12);c.stroke()}c.restore()}
  if(big&&big.ph!='leave'&&hold){const bx=px+17,by=py+9,rd=big.ph=='ready';ell(bx,by,7,6,'#1c1c1c');ell(bx-2,by-2,2.5,2,'#555');c.strokeStyle='#caa24a';c.lineWidth=1.5;c.beginPath();c.moveTo(bx,by-5);c.quadraticCurveTo(bx+3,by-10,bx+6,by-9);c.stroke();ell(bx,by+1,2,2,Math.floor(tm*(rd?16:5))%2?'#ff3322':'#551108');if(rd)ell(bx+6,by-9,2.5,2.5,'#ffd84a')}
  if(st=='play'&&!(big&&big.ph!='leave')){for(const n of new Set([nearest(-1),nearest(1)]))if(n){c.strokeStyle='rgba(255,60,40,.9)';c.lineWidth=2;c.beginPath();c.arc(n.x,n.y,n.r+7,0,7);c.stroke()}}
@@ -299,14 +359,14 @@ function draw(){
  if(st=='play'&&big){const b=big,bw=Math.min(W,360)*.6,bx=W/2-bw/2,by=H*.3+16;
   if(b.ph=='warn'){c.fillStyle=`rgba(255,0,0,${.1+.1*Math.sin(tm*30)})`;c.fillRect(0,0,W,H);txt('HOLD!',W/2,H*.3,54,'#ff4a3a');txt(hw,W/2,H*.3+40,20,'#ffe9b0');c.fillStyle='#300';c.fillRect(bx,by+30,bw,8);c.fillStyle='#ff4a3a';c.fillRect(bx,by+30,bw*(1-b.tt/b.win),8)}
   else if(b.ph=='ready')track(b);
-  else if(b.ph=='danger'){txt('BOMB SET - HOLD',W/2,H*.3,40,'#9fe870');c.fillStyle='#132';c.fillRect(bx,by,bw,8);c.fillStyle='#9fe870';c.fillRect(bx,by,bw*(1-b.tt/b.dur),8)}
+  else if(b.ph=='danger')track(b);
   else if(hold)txt('LET GO',W/2,H*.3,40,'#9fe870')}
  if(miss&&st=='play'){c.globalAlpha=Math.min(1,miss.t*4);txt(miss.s,miss.x,miss.y-14-(.6-miss.t)*30,18,'#ffb0a0');c.globalAlpha=1}
  if(note&&st=='play'){c.globalAlpha=Math.min(1,note.t*3);txt(note.s,W/2,H*.3,40,note.col);c.globalAlpha=1}
  if(st!='menu'){for(let i=0;i<3;i++)txt('♥',12+i*24,30,26,i<lives?'#ee3344':'#4a2a2a','left');txt('SCORE '+score(),12,58,20,'#fff2c8','left')}
  if(st=='menu'||st=='over'){c.fillStyle='rgba(15,10,3,.6)';c.fillRect(0,0,W,H);
   if(st=='menu'){c.save();c.translate(W/2,H*.5);animal('elephant',1.1,tm,0);c.restore();
-   txt('CARRION',W/2,H*.2,58,'#f5d87a');txt('CAMPING',W/2,H*.2+62,58,'#f5d87a');
+   if(!GameTitle.draw(c,W/2,H*.2+12,250)){txt('CARRION',W/2,H*.2,58,'#f5d87a');txt('CAMPING',W/2,H*.2+62,58,'#f5d87a')}
    txt((touch?'TAP':'CLICK')+' the side a zombie is on to shoot.',W/2,H*.7,17,'#fff2c8');txt('When a GIANT zombie appears,',W/2,H*.7+24,17,'#fff2c8');txt((touch?'HOLD THE SCREEN':'HOLD CLICK')+' to plant a bomb!',W/2,H*.7+50,18,'#ff7a5a');
    txt('Release on the beat to blow it up. 3 lives.',W/2,H*.7+76,15,'#fff2c8');txt(touch?'TAP TO START':'CLICK TO START',W/2,H*.7+112,26,'#9fe870')}
   else{txt('DEVOURED',W/2,H*.3,56,'#ff4a3a');txt('SCORE '+score(),W/2,H*.3+50,30,'#fff2c8');txt('BEST '+best,W/2,H*.3+84,22,'#f5d87a');txt('Zombies killed: '+kills,W/2,H*.3+112,17,'#fff2c8');if(lock<=0)txt(touch?'TAP TO RETRY':'CLICK TO RETRY',W/2,H*.3+170,26,'#9fe870')}}

@@ -16,6 +16,7 @@ canvas{display:block;border-radius:8px}
 <div id="w"><canvas id="c"></canvas>
 <button class="mute mus" id="bm" aria-label="Toggle music">🎵</button>
 <button class="mute" id="bs" aria-label="Toggle sound">🔊</button></div>
+<script src="../shared/game-title.js" data-game="sole-destroying"></script>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 const COLS=['#e63946','#2a9d8f','#f4a261','#9b5de5','#00bbf9','#f15bb5'];
@@ -219,7 +220,7 @@ function draw(){
   if(state=='run'&&lvl<9){const n=nextObs();if(n&&n.duck&&n.x-PX<W*.75&&n.x>PX-40)txt('HOLD to duck!',W/2,H*.42,26,'#fff','#7a1e0e')}
  }
  if(state=='ready'){
-  txt('SOLE',W/2,H*.2,p?50:56,'#ffe14d','#7a1e0e');txt('DESTROYING',W/2,H*.2+(p?46:50),p?42:46,'#ffe14d','#7a1e0e');
+  if(!GameTitle.draw(x,W/2,H*.2+6,p?290:300)){txt('SOLE',W/2,H*.2,p?50:56,'#ffe14d','#7a1e0e');txt('DESTROYING',W/2,H*.2+(p?46:50),p?42:46,'#ffe14d','#7a1e0e')}
   if(Math.sin(T*5)>-.3)txt('Tap or press Space to run!',W/2,H*.2+(p?92:98),p?20:22);
   txt('Tap twice for a double jump',W/2,H*.2+(p?118:126),14);
   if(best)txt('Best: '+best+' jumps',W/2,H*.2+(p?148:156),18,'#ffe14d');
@@ -228,7 +229,7 @@ function draw(){
   txt('Score '+peak+(peak>runBest?' - new best!':' - best '+best),W/2,H*.3+34,18,'#ffe14d');
   if(T-deadT>.5)txt(lives>0?'Tap to retry level '+lvl+' ('+lives+(lives>1?' lives':' life')+' left)':'Tap to start again from level 1',W/2,H*.3+62,lives>0?16:18);
  }else if(state=='destroy'){
-  if(t>.35&&t<2.2){const k=1+.45*Math.max(0,1-(t-.35)*3.5);x.save();x.translate(W/2,H*.3);x.scale(k,k);x.rotate(Math.sin(t*14)*.03*Math.max(0,1.6-t));txt('Sole Destroying!',0,0,p?38:46,'#ffe14d','#7a1e0e');x.restore()}
+  if(t>.35&&t<2.2){const k=1+.45*Math.max(0,1-(t-.35)*3.5);x.save();x.translate(W/2,H*.3);x.scale(k,k);x.rotate(Math.sin(t*14)*.03*Math.max(0,1.6-t));if(!GameTitle.draw(x,0,0,p?230:270))txt('Sole Destroying!',0,0,p?38:46,'#ffe14d','#7a1e0e');x.restore()}
   else if(t>=2.2){txt('Level '+lvl,W/2,H*.3,44,'#fff','#0a4f7a');txt(newShoes?'New shoes on!':'',W/2,H*.3+34,22,shoeCol(),'#fff');if(newShoes&&lvl==6)txt('Hold to duck under low obstacles!',W/2,H*.3+62,16)}
  }
 }

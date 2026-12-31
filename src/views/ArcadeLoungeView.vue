@@ -1,6 +1,6 @@
 <template>
   <div class="patterned-page">
-    <div class="description">Sit back and relax with some casual arcade games!</div>
+    <h1 class="tagline">Sit back and relax with these casual <span class="crayon-green">arcade games!</span></h1>
     <div class="game-grid">
       <GameButton v-for="game in games" :key="game.to" v-bind="game" />
     </div>
@@ -17,12 +17,9 @@ const games = computed(() => gameButtons('arcade-lounge'))
 </script>
 
 <style scoped>
-.description {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--color-text, #555);
+.tagline {
   margin-top: 2rem;
-  text-align: center;
+  padding: 0 1rem;
 }
 
 .game-grid {

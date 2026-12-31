@@ -1,8 +1,10 @@
 <template>
   <FeaturePage :image="logo" alt="CodeToys Logo">
+    <h1 class="tagline">Welcome to <span class="crayon-yellow">CoeToys.dev!</span></h1>
     <p class="intro">
-      Welcome to CodeToys.dev! Just a fun little project, sometimes vibe-coded; sometimes coded by
-      my own fair hand. It's early days, but watch this space!
+      A little collection of games, sometimes <span class="crayon-blue">vibe-coded</span>, sometimes
+      coded by <span class="crayon-orange">my own fair hand</span>. It's early days, so pop back
+      soon for new toys!
     </p>
     <div class="game-grid">
       <GameButton v-for="game in games" :key="game.to" v-bind="game" />
@@ -14,8 +16,8 @@
 import FeaturePage from '@/components/FeaturePage.vue'
 import GameButton from '@/components/GameButton.vue'
 import logo from '@/assets/images/logo.png'
-import ArcadeLoungeButton from '@/assets/images/arcade-lounge-btn.png'
-import LearnWhileUFunButton from '@/assets/images/learn-while-u-fun-btn.png'
+import ArcadeLoungeButton from '@/assets/images/arcade-lounge-btn.webp'
+import LearnWhileUFunButton from '@/assets/images/learn-while-u-fun-btn.webp'
 
 const games = [
   {
@@ -32,11 +34,19 @@ const games = [
 </script>
 
 <style scoped>
+.intro span {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .intro {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--color-text, #555);
-  margin-bottom: 1.25rem;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #cfdde6;
+  margin: 0.4rem auto 1.25rem;
+  max-width: 38rem;
+  text-wrap: balance;
 }
 
 .cta-button {

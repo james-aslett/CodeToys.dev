@@ -106,6 +106,7 @@ html{scroll-padding-top:calc(210px*var(--s,1) + 8px)}
 <div class="seawrap"><div class="sea" id="sea"></div></div>
 <main id="app"></main>
 <script src="../shared/code-highlight.js"></script>
+<script src="../shared/game-title.js" data-game="vueting-range"></script>
 <script>
 const $app=document.getElementById('app');
 const PX=(rows,pal,sc)=>{let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(pal[c])r+='<rect x="'+x*sc+'" y="'+y*sc+'" width="'+sc+'" height="'+sc+'" fill="'+pal[c]+'"/>'}));return '<svg width="'+rows[0].length*sc+'" height="'+rows.length*sc+'" shape-rendering="crispEdges">'+r+'</svg>'};
@@ -358,7 +359,8 @@ const stop=()=>{clearInterval(timer);timer=null};
 function menu(){
 stop();G=null;setScore(0);setTgt(0);setSong('main');$app.replaceChildren();scrollTo(0,0);
 const b=store.get();
-$app.append(el('h1',null,'Vueting Range'),el('p','sub','Short rounds. Streaks multiply your points. Pick a game.'));
+const h1=el('h1',null,'Vueting Range');GameTitle.heading(h1,Math.min(400,document.documentElement.clientWidth-40));
+$app.append(h1,el('p','sub','Short rounds. Streaks multiply your points. Pick a game.'));
 const w=el('div','modes');
 MODES.forEach(m=>{const bt=el('button','mode'+(m.boss?' boss':''));const l=el('div');l.append(el('b',null,m.name),el('span',null,m.desc));bt.append(l,el('em',null,b[m.id]?'Best '+b[m.id]:'New'));bt.onclick=()=>start(m);w.append(bt)});
 $app.append(w);

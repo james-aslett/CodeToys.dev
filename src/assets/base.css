@@ -122,6 +122,38 @@ body {
   background-position: 0 var(--pattern-offset, 0px);
 }
 
+/* The friendly headline at the top of a page. Colours are fixed because the page is always dark */
+.tagline {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.tagline span {
+  font-weight: inherit;
+}
+
+/* Crayon colours for picking out words */
+.crayon-yellow {
+  color: #ffd23f;
+}
+
+.crayon-blue {
+  color: #5bb8ff;
+}
+
+.crayon-orange {
+  color: #ff8a5c;
+}
+
+.crayon-green {
+  color: #5fd69b;
+}
+
 @media (min-width: 1200px) {
   :root {
     --header-margin: 10px;

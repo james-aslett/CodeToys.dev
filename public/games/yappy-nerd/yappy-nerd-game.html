@@ -16,6 +16,7 @@ canvas{display:block;border-radius:8px}
 .mus{right:54px}
 </style></head><body>
 <div id="wrap"><div id="w"><canvas id="c" width="360" height="640"></canvas><button class="mute mus" id="bm" aria-label="Toggle music">🎵</button><button class="mute" id="bs" aria-label="Toggle sound">🔊</button></div></div>
+<script src="../shared/game-title.js" data-game="yappy-nerd"></script>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),wrap=document.getElementById('wrap');let W=360,H=640,GY=560;
 let state='ready',dist=0,score=0,best=0,by=280,vy=0,pipes=[],spawn=0,deadT=0,last=0,t0=0;
@@ -98,7 +99,7 @@ function txt(s,x,y,sz,col){g.font='bold '+sz+'px monospace';g.textAlign='center'
 function draw(){bg();pipes.forEach(pillar);
 nerd(90,by,state==='dead'?1.2:Math.max(-.5,Math.min(1,vy/700)));
 if(state==='play')txt(score,W/2,90,52);
-if(state==='ready'){const oy=W===360?(H-640)/2:0;txt('YAPPY NERD',W/2,170+oy,36,'#ffb454');txt('Tap to flap',W/2,370+oy,22);txt('Best '+best,W/2,405+oy,16,'#9fe8b8')}
+if(state==='ready'){const oy=W===360?(H-640)/2:0;if(!GameTitle.draw(g,W/2,165+oy,210))txt('YAPPY NERD',W/2,170+oy,36,'#ffb454');txt('Tap to flap',W/2,370+oy,22);txt('Best '+best,W/2,405+oy,16,'#9fe8b8')}
 if(state==='dead'){const oy=W===360?(H-640)/2:0;g.fillStyle='rgba(10,15,25,.55)';g.fillRect(W/2-140,200+oy,280,190);txt('GAME OVER',W/2,250+oy,32,'#ff7a7a');txt('Score '+score,W/2,305+oy,24);txt('Best '+best,W/2,340+oy,20,'#9fe8b8');txt('Tap to retry',W/2,375+oy,16)}}
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
 let visB=1e9;function setVH(){const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(Math.min(h,visB))+'px')}
