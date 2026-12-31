@@ -951,7 +951,7 @@
 3|Composables|What does this log?§// count is declared inside useCounter¶const a = useCounter()¶const b = useCounter()¶a.count.value++¶console.log(b.count.value)|0|1|undefined|NaN|Each useCounter() call creates its own ref, so b stays 0.¤¤Each call to the composable creates its own state.
 3|Composables|What is wrong with this call?§function onClick() {¶  const x = useFetch()¶}|Composables must run synchronously in setup|useFetch is an invalid name|It needs await|A return is missing|Composables rely on the active component instance, so don't call them in handlers.
 3|Composables|Which accepts a ref, a value or a getter?|function useX(src: MaybeRefOrGetter<number>)|function useX(src: Ref<number>)|function useX(src: number)|function useX(src: () => void)|MaybeRefOrGetter accepts a ref, a value or a getter.
-3|Composables|Which return value lets a component destructure count and keep it reactive?|return { count, inc }|return count.value|return { count: count.value }|return reactive({ count })|Refs stay reactive when destructured from a plain object. Destructuring a reactive object unwraps the ref to a plain value.
+3|Composables|Which return value lets a component destructure count and keep it reactive?§function useCounter() {¶  const count = ref(0)¶  // return ...¶}|return { count }|return count.value|return { count: count.value }|return reactive({ count })|Refs stay reactive when destructured from a plain object. Destructuring a reactive object unwraps the ref to a plain value.
 3|Provide/Inject|What is the problem?§provide('msg', 'hi')¶const m = inject('msg')¶m.value = 'x'|m is a plain string, not a ref|inject always returns undefined|provide is async|m is readonly|A plain string has no ref to update; provide a ref to share reactive state.
 2|Provide/Inject|Which line shares msg so that it stays reactive?§const msg = ref('hi')|provide('msg', msg)|provide('msg', msg.value)|provide(msg)|inject('msg', msg)|Provide the ref itself, not msg.value.
 3|Provide/Inject|Which call injects theme and falls back to 'light'?|inject('theme', 'light')|inject('theme').default('light')|inject('light', 'theme')|provide('theme', 'light')|inject's second argument is the default value.
@@ -1720,8 +1720,8 @@
           }
           const round = () => {
             const q = qs.value[i.value]
-            // Catch-all answers ("All of the above", "None of these") only make sense last
-            const last = (o) => /^(all|none) of (the above|these)$/i.test(o)
+            // Answers about the other options ("All of the above", "Neither") only make sense last
+            const last = (o) => /^((all|none) of (the above|these)|both|neither|none)$/i.test(o)
             opts.value = q.o
               ? [...shuffle(q.o.filter((o) => !last(o))), ...q.o.filter(last)]
               : []

@@ -42,8 +42,8 @@ const router = createRouter({
     ...games.map((game) => ({
       path: `/${game.path}`,
       name: game.path,
-      component: GameFrame,
-      props: { src: gameSrc(game), title: game.title, path: game.path },
+      component: game.view ?? GameFrame,
+      props: game.view ? false : { src: gameSrc(game), title: game.title, path: game.path },
       meta: { title: game.title },
     })),
   ],

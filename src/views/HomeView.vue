@@ -1,6 +1,6 @@
 <template>
   <FeaturePage :image="logo" alt="CodeToys Logo">
-    <h1 class="tagline">Welcome to <span class="crayon-yellow">CoeToys.dev!</span></h1>
+    <h1 class="tagline">Welcome to <span class="crayon-yellow">CodeToys.dev!</span></h1>
     <p class="intro">
       A little collection of games, sometimes <span class="crayon-blue">vibe-coded</span>, sometimes
       coded by <span class="crayon-orange">my own fair hand</span>. It's early days, so pop back

@@ -1,7 +1,7 @@
 <template>
   <div class="patterned-page">
     <h1 class="tagline">
-      Because gamified learning is <span class="crayon-yellow">fun learning!</span>
+      Because gamified learning is <span class="crayon-yellow">fun!</span>
     </h1>
     <div class="game-grid">
       <GameButton v-for="game in games" :key="game.to" v-bind="game" />

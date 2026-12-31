@@ -42,7 +42,8 @@
           <p id="privacy-description">
             CodeToys.dev does not intentionally set cookies or send your game statistics to a server.
             Game statistics are saved in your browser's local storage, so they remain on this device.
-            You can remove them by clearing this site's browser data.
+            So is any code you write in Vue Sandbox. You can remove them by clearing this site's
+            browser data.
           </p>
           <p>
             This site is hosted on Cloudflare, which may process standard technical request data to
@@ -189,8 +190,8 @@ function pop(image: string) {
   border: 0;
   background: transparent;
   color: rgba(255, 255, 255, 0.65);
-  font: inherit;
-  font-size: 0.75rem;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.9rem;
   cursor: pointer;
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -227,12 +228,15 @@ function pop(image: string) {
 .privacy-content {
   position: relative;
   padding: 2rem;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.1rem;
+  line-height: 1.6;
 }
 
 .privacy-content h2 {
   margin-bottom: 1rem;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .privacy-content p + p {

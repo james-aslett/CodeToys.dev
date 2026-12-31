@@ -12,6 +12,10 @@ export default defineConfig({
     vuetify({ autoImport: true }),
     vueDevTools(),
   ],
+  // The Vue Sandbox editor starts its own workers, which pre-bundling breaks
+  optimizeDeps: {
+    exclude: ['@vue/repl'],
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

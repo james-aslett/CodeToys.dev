@@ -392,11 +392,14 @@ const pre=el('pre');
 codeHighlight.lines(q.code).forEach((parts,i)=>{const b=el('button','ln');b.append(...paint(parts));b.onclick=()=>{if(G.locked)return;const ok=i===q.a;b.classList.add(ok?'good':'bad');if(!ok)pre.children[q.a].classList.add('good');done(ok,q.why)};pre.append(b)});
 $app.append(pre);
 }
+// Answers about the other options ("All of the above", "Neither") only make sense last
+const isLast=o=>/^((all|none) of (the above|these)|both( at once)?|neither|none)$/i.test(o);
 function mcqQ(q){
+const all=q.o.map((t,i)=>({t,right:i===q.a})),opts=[...shuffle(all.filter(x=>!isLast(x.t))),...all.filter(x=>isLast(x.t))],right=opts.findIndex(x=>x.right);
 if(q.code){const pre=el('pre');const c=el('code');c.append(...paint(codeHighlight(q.code)));pre.append(c);$app.append(pre)}
 $app.append(el('p','q',q.q));
 const o=el('div','opts');const isCode=codeHighlight.isCode(q.o);
-q.o.forEach((t,i)=>{const b=el('button',isCode?'opt hl-opt':'opt');b.append(...(isCode?paint(codeHighlight(t)):[t]));b.onclick=()=>{if(G.locked)return;const ok=i===q.a;b.classList.add(ok?'good':'bad');if(!ok)o.children[q.a].classList.add('good');[...o.children].forEach(c=>c.disabled=true);done(ok,q.why)};o.append(b)});
+opts.forEach(({t},i)=>{const b=el('button',isCode?'opt hl-opt':'opt');b.append(...(isCode?paint(codeHighlight(t)):[t]));b.onclick=()=>{if(G.locked)return;const ok=i===right;b.classList.add(ok?'good':'bad');if(!ok)o.children[right].classList.add('good');[...o.children].forEach(c=>c.disabled=true);done(ok,q.why)};o.append(b)});
 $app.append(o);
 }
 function orderQ(q){
