@@ -4,14 +4,12 @@
     <div class="game-grid">
       <GameButton v-for="game in games" :key="game.to" v-bind="game" />
     </div>
-    <SyncLink />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import GameButton from '@/components/GameButton.vue'
-import SyncLink from '@/components/SyncLink.vue'
 import { gameButtons } from '@/data/games'
 
 // computed, so the best scores shown update whenever they change

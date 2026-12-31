@@ -9,12 +9,14 @@
     <div class="game-grid">
       <GameButton v-for="game in games" :key="game.to" v-bind="game" />
     </div>
+    <SyncLink />
   </FeaturePage>
 </template>
 
 <script setup lang="ts">
 import FeaturePage from '@/components/FeaturePage.vue'
 import GameButton from '@/components/GameButton.vue'
+import SyncLink from '@/components/SyncLink.vue'
 import logo from '@/assets/images/logo.png'
 import ArcadeLoungeButton from '@/assets/images/arcade-lounge-btn.webp'
 import LearnWhileUFunButton from '@/assets/images/learn-while-u-fun-btn.webp'

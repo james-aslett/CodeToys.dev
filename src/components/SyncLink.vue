@@ -14,7 +14,7 @@ const { code } = useScoreSync()
 .sync-link {
   display: block;
   width: fit-content;
-  margin: 0 auto 1.5rem;
+  margin: 1.25rem auto 0;
   font-family: 'Fredoka', sans-serif;
   font-size: 1rem;
   color: #cfdde6;
